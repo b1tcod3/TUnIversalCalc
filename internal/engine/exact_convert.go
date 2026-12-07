@@ -34,17 +34,32 @@ func VariablesOf(d Decl) []string {
 		if err != nil {
 			return nil
 		}
-		seen := map[string]bool{}
-		var out []string
-		for _, v := range append(varList(lhs), varList(rhs)...) {
-			if !seen[v] {
-				seen[v] = true
-				out = append(out, v)
-			}
+		return uniqueVars(append(varList(lhs), varList(rhs)...))
+	case DeclInecuacion:
+		ineq, err := ParseInequality(d.Raw)
+		if err != nil {
+			return nil
 		}
-		return out
+		var vars []string
+		for _, rel := range ineq.Relations {
+			vars = append(vars, varList(rel.Left)...)
+			vars = append(vars, varList(rel.Right)...)
+		}
+		return uniqueVars(vars)
 	}
 	return nil
+}
+
+func uniqueVars(vars []string) []string {
+	seen := map[string]bool{}
+	out := make([]string, 0, len(vars))
+	for _, v := range vars {
+		if !seen[v] {
+			seen[v] = true
+			out = append(out, v)
+		}
+	}
+	return out
 }
 
 // ExprToPolynomial convierte el AST simbólico al álgebra exacta de

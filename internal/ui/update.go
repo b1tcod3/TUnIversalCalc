@@ -250,6 +250,12 @@ func (m *Model) handlePanelShortcut(msg tea.KeyMsg) (tea.Cmd, bool) {
 
 func (m *Model) handleOutputScroll(msg tea.KeyMsg) (tea.Cmd, bool) {
 	switch msg.Type {
+	case tea.KeyShiftUp:
+		m.output.ScrollUp(1)
+		return nil, true
+	case tea.KeyShiftDown:
+		m.output.ScrollDown(1)
+		return nil, true
 	case tea.KeyPgUp, tea.KeyPgDown:
 		var cmd tea.Cmd
 		m.output, cmd = m.output.Update(msg)
@@ -367,10 +373,11 @@ func (m *Model) handleEnterCmd() tea.Cmd {
 		}
 	}
 	if tpl, ok := matchTemplate(opsRegistry, m.cmdInput.Value()); ok {
-		// /potencia, /radical y /radicalizar no necesitan argumentos: si se
-		// escriben completos, se ejecutan directamente sin insertar la plantilla.
+		// /potencia, /radical, /radicalizar y /resolver no necesitan
+		// argumentos: si se escriben completos, se ejecutan directamente.
 		full := strings.ToLower(strings.TrimSpace(strings.TrimPrefix(m.cmdInput.Value(), "/")))
-		if !isObjectOnlyCommand(tpl.Trigger) || full != tpl.Trigger {
+		executableWithoutArgs := isObjectOnlyCommand(tpl.Trigger) || isResolverCommand(tpl.Trigger)
+		if !executableWithoutArgs || full != tpl.Trigger {
 			m.insertTemplate(tpl)
 			return nil
 		}
@@ -379,6 +386,9 @@ func (m *Model) handleEnterCmd() tea.Cmd {
 	val := strings.TrimSpace(m.cmdInput.Value())
 	if val == "" {
 		return nil
+	}
+	if isLineCommand(val) {
+		return m.executeLineCommand(val)
 	}
 	decl, varName, ok := m.resolveTarget(val)
 	if !ok {
@@ -411,6 +421,9 @@ func (m *Model) insertTemplate(tpl Template) {
 //   - /newton g1      → error si "g1" no es un objeto declarado
 func (m *Model) resolveTarget(command string) (engine.Decl, string, bool) {
 	toks := commandTokens(command)
+	if len(toks) > 0 && isResolverCommand(toks[0]) {
+		return m.resolveResolverTarget(toks)
+	}
 	if d, ok := literalIntegerDecl(command); ok {
 		return d, "x", true
 	}
@@ -428,6 +441,39 @@ func (m *Model) resolveTarget(command string) (engine.Decl, string, bool) {
 		return engine.Decl{}, "", false
 	}
 	return decl, varName, true
+}
+
+// resolveResolverTarget resuelve /resolver, /resolver e1 y
+// /resolver [e1] variable. Si no se indica variable se pasa vacío para que
+// el motor la infiera de la ecuación.
+func (m *Model) resolveResolverTarget(toks []string) (engine.Decl, string, bool) {
+	objName, varName, explicit, err := m.parseTargetName(toks)
+	if err != nil {
+		m.addLog(LevelError, err.Error())
+		return engine.Decl{}, "", false
+	}
+	decl, ok := m.objs[objName]
+	if !ok {
+		m.addLog(LevelError, fmt.Sprintf("objeto %q no declarado — declarados: %s", objName, m.objList()))
+		return engine.Decl{}, "", false
+	}
+	if !explicit {
+		return decl, "", true
+	}
+	if err := validateTargetVar(decl, varName); err != nil {
+		msg := err.Error()
+		if looksLikeObjectName(varName) {
+			msg = fmt.Sprintf("objeto %q no declarado — declarados: %s", varName, m.objList())
+		}
+		m.addLog(LevelError, msg)
+		return engine.Decl{}, "", false
+	}
+	return decl, varName, true
+}
+
+func isResolverCommand(tok string) bool {
+	name := strings.ToLower(strings.TrimPrefix(tok, "/"))
+	return strings.HasPrefix(name, "resolver")
 }
 
 // isObjectOnlyCommand marca las operaciones que actúan sobre la expresión
@@ -653,12 +699,17 @@ func (m *Model) histNext() {
 // --- Log del panel de salida ---
 
 func (m *Model) addLog(level LogLevel, content string) {
+	// Si el usuario está leyendo pasos anteriores, la salida nueva no debe
+	// arrastrar la vista al final.
+	atBottom := m.output.AtBottom()
 	m.outputLog = append(m.outputLog, LogEntry{Level: level, Content: content})
 	if len(m.outputLog) > maxLogEntries {
 		m.outputLog = m.outputLog[len(m.outputLog)-maxLogEntries:]
 	}
 	m.output.SetContent(m.renderLog())
-	m.output.GotoBottom()
+	if atBottom {
+		m.output.GotoBottom()
+	}
 	m.dirty = true
 }
 
@@ -700,8 +751,9 @@ func (m *Model) updateLayout() {
 	m.declInput.Width = max(contentW-3, 10)
 	m.cmdInput.Width = max(contentW-3, 10)
 
-	// El viewport ocupa el contenido del panel 3 tras la cabecera
-	w := rw - panelBorder - outputPadX
+	// El viewport ocupa el contenido del panel 3 tras la cabecera, dejando
+	// una columna a la derecha para la barra de scroll.
+	w := rw - panelBorder - outputPadX - scrollbarWidth
 	h := (rh - panelBorder - outputPadY) - m.panel3HeaderRows()
 	if w < 6 {
 		w = 6

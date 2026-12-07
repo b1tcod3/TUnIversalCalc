@@ -34,6 +34,34 @@ func TestPreviewLagrange(t *testing.T) {
 	}
 }
 
+func TestPreviewRecta(t *testing.T) {
+	m := newFlowModel()
+	m.declInput.SetValue("/recta (1,2) (3,4)")
+	m.handleEnter()
+	m.switchPanel()
+	m.declInput.SetValue("/puntos (0,0)")
+	m.handleEnter()
+
+	m.cmdInput.SetValue("/paralela r1 t1")
+	m.cmdInput.SetCursor(len([]rune("/paralela r1 t1")))
+	if cmd := m.schedulePreview(); cmd == nil {
+		t.Fatal("schedulePreview debe devolver un tick")
+	}
+	seq := m.preview.seq
+	cmd := m.handlePreviewTick(previewTickMsg{Seq: seq})
+	if cmd == nil {
+		t.Fatal("el tick debe lanzar la evaluación")
+	}
+	msg, ok := cmd().(previewResultMsg)
+	if !ok || msg.Err != nil {
+		t.Fatalf("resultado de preview inesperado: %+v", msg)
+	}
+	m.applyPreviewResult(msg)
+	if !strings.Contains(m.preview.text, "x - y = 0") {
+		t.Fatalf("preview = %q", m.preview.text)
+	}
+}
+
 func TestPreviewIgnoraSecuenciaVieja(t *testing.T) {
 	m := newFlowModel()
 	declararPuntos(t, &m)

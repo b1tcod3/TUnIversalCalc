@@ -26,13 +26,22 @@ func TestParseDecl(t *testing.T) {
 		{"/expresion x^2+1", false},
 		{"/expresion x=1", true},
 		{"/expresion ", true},
+		{"/inecuacion x^2<4", false},
+		{"/inecuacion -1 < x <= 2", false},
+		{"/inecuacion x^2", true},
+		{"/inecuacion", true},
 		{"/puntos (1,2) (3,4)", false},
-		{"/puntos (1,2)", true},
+		{"/puntos (1,2)", false},
 		{"/puntos 1,2 3,4 5,6", false},
 		{"/puntos (1,2)(3,4)", false},
 		{"/puntos", true},
 		{"/puntos (a,b)", true},
 		{"/puntos (1,2) (1,5)", true},
+		{"/puntos (1/2,3/4) (1,1)", false},
+		{"/recta (1,2) (3,4)", false},
+		{"/recta (1,2) -m -3", false},
+		{"/recta 2x+3y-6=0", false},
+		{"/recta (1,2)", true},
 		{"/resolver x", true},
 		{"/zz 2x", true},
 	}
@@ -73,6 +82,48 @@ func TestParseDeclContent(t *testing.T) {
 	}
 	if p.Tipo != DeclExpresion || p.Pretty != "x²ʸ+√(x)" {
 		t.Fatalf("expresión mal transformada: %+v", p)
+	}
+}
+
+func TestParseDeclPuntoUnicoYFracciones(t *testing.T) {
+	d, err := ParseDecl("/puntos (1/2,3/4)")
+	if err != nil {
+		t.Fatalf("punto único rechazado: %v", err)
+	}
+	if d.Tipo != DeclPuntos || len(d.Points) != 1 {
+		t.Fatalf("punto único mal clasificado: %+v", d)
+	}
+	if d.Points[0].X != 0.5 || d.Points[0].Y != 0.75 {
+		t.Fatalf("fracción mal convertida: %+v", d.Points[0])
+	}
+}
+
+func TestParseDeclRectaMetadatos(t *testing.T) {
+	d, err := ParseDecl("/recta (1,2) (3,4)")
+	if err != nil {
+		t.Fatalf("recta válida rechazada: %v", err)
+	}
+	if d.Tipo != DeclRecta || d.Line == nil {
+		t.Fatalf("recta mal clasificada: %+v", d)
+	}
+	if DeclRecta.String() != "recta" || DeclRecta.Prefix() != "r" {
+		t.Fatalf("metadatos de recta incorrectos")
+	}
+}
+
+func TestParseDeclInecuacion(t *testing.T) {
+	d, err := ParseDecl("/inecuacion -4 < 5-3x <= 14")
+	if err != nil {
+		t.Fatalf("inecuación válida rechazada: %v", err)
+	}
+	if d.Tipo != DeclInecuacion || d.Raw != "-4 < 5-3x <= 14" {
+		t.Fatalf("inecuación mal clasificada: %+v", d)
+	}
+	if d.Pretty == "" || DeclInecuacion.String() != "inecuación" || DeclInecuacion.Prefix() != "i" {
+		t.Fatalf("metadatos de inecuación incorrectos: %+v", d)
+	}
+	if got := VariablesOf(d); len(got) != 1 || got[0] != "x" {
+		t.Fatalf("VariablesOf = %v", got)
 	}
 }
 

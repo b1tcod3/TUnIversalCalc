@@ -101,11 +101,16 @@ func (m *Model) cmdPanel(lw int) string {
 	return calcStyle.Render(content)
 }
 
-// outputPanel compone el panel derecho con la cabecera y el viewport.
+// outputPanel compone el panel derecho con la cabecera, el viewport y la
+// barra de scroll en el borde interno derecho.
 func (m *Model) outputPanel(rw int) string {
 	innerR := rw - panelBorder - outputPadX
+	body := m.output.View()
+	if bar := m.scrollbarView(); bar != "" {
+		body = lipgloss.JoinHorizontal(lipgloss.Top, body, bar)
+	}
 	content := clipLines(
-		m.panel3Header(innerR)+m.output.View(),
+		m.panel3Header(innerR)+body,
 		m.rightHeight()-panelBorder-outputPadY,
 	)
 	return outputPanelStyle.

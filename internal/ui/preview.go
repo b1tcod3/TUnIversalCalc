@@ -50,6 +50,15 @@ func (m *Model) handlePreviewTick(msg previewTickMsg) tea.Cmd {
 		return nil
 	}
 	val := m.cmdInput.Value()
+	if isLineCommand(val) {
+		req, ok := m.previewLineRequest(val)
+		if !ok {
+			m.preview.text = ""
+			m.preview.err = nil
+			return nil
+		}
+		return previewEvalRequestCmd(req, msg.Seq)
+	}
 	decl, varName, ok := m.previewTarget(val)
 	if !ok {
 		m.preview.text = ""
@@ -62,6 +71,13 @@ func (m *Model) handlePreviewTick(msg previewTickMsg) tea.Cmd {
 func previewEvalCmd(decl engine.Decl, command, varName string, seq int) tea.Cmd {
 	return func() tea.Msg {
 		steps, err := engine.Evaluate(decl, command, varName)
+		return previewResultMsg{Seq: seq, Steps: steps, Err: err}
+	}
+}
+
+func previewEvalRequestCmd(req engine.Request, seq int) tea.Cmd {
+	return func() tea.Msg {
+		steps, err := engine.EvaluateRequest(req)
 		return previewResultMsg{Seq: seq, Steps: steps, Err: err}
 	}
 }
@@ -89,6 +105,25 @@ func (m *Model) clearPreview() {
 	m.preview.err = nil
 }
 
+// previewResolverTarget es la variante silenciosa de resolveResolverTarget.
+func (m *Model) previewResolverTarget(toks []string) (engine.Decl, string, bool) {
+	objName, varName, explicit, err := m.parseTargetName(toks)
+	if err != nil {
+		return engine.Decl{}, "", false
+	}
+	decl, ok := m.objs[objName]
+	if !ok {
+		return engine.Decl{}, "", false
+	}
+	if explicit && validateTargetVar(decl, varName) != nil {
+		return engine.Decl{}, "", false
+	}
+	if !explicit {
+		varName = ""
+	}
+	return decl, varName, true
+}
+
 // previewTarget es como resolveTarget pero sin escribir en el log: se usa
 // mientras el usuario escribe y todavía puede haber un comando incompleto.
 func (m *Model) previewTarget(command string) (engine.Decl, string, bool) {
@@ -96,6 +131,9 @@ func (m *Model) previewTarget(command string) (engine.Decl, string, bool) {
 		return engine.Decl{}, "", false
 	}
 	toks := commandTokens(command)
+	if len(toks) > 0 && isResolverCommand(toks[0]) {
+		return m.previewResolverTarget(toks)
+	}
 	if d, ok := literalIntegerDecl(command); ok {
 		return d, "x", true
 	}

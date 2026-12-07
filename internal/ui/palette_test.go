@@ -34,11 +34,11 @@ func names(list []Template) []string {
 func TestBuildPalette(t *testing.T) {
 	// Fragmento vacío devuelve todo, en orden alfabético
 	decl := buildPalette(declRegistry, "")
-	if !reflect.DeepEqual(names(decl), []string{"ecuacion", "expresion", "funcion", "limpiar", "puntos"}) {
+	if !reflect.DeepEqual(names(decl), []string{"ecuacion", "expresion", "funcion", "inecuacion", "limpiar", "puntos", "recta"}) {
 		t.Fatalf("declaraciones no alfabéticas: %v", names(decl))
 	}
 	ops := buildPalette(opsRegistry, "")
-	if !reflect.DeepEqual(names(ops), []string{"desarrollar", "factorizar", "lagrange", "limpiar", "newton", "potencia", "radical", "radicalizar"}) {
+	if !reflect.DeepEqual(names(ops), []string{"desarrollar", "distancia", "ecuacionrecta", "factorizar", "interseccion", "lagrange", "limpiar", "newton", "paralela", "perpendicular", "potencia", "radical", "radicalizar", "resolver"}) {
 		t.Fatalf("operaciones no alfabéticas: %v", names(ops))
 	}
 
@@ -50,7 +50,8 @@ func TestBuildPalette(t *testing.T) {
 	}{
 		{declRegistry, "fnc", []string{"funcion"}},
 		{declRegistry, "expre", []string{"expresion"}},
-		{declRegistry, "ecu", []string{"ecuacion"}},
+		{declRegistry, "ecu", []string{"ecuacion", "inecuacion"}},
+		{declRegistry, "inec", []string{"inecuacion"}},
 		{declRegistry, "punt", []string{"puntos"}},
 		{declRegistry, "lim", []string{"limpiar"}},
 		{opsRegistry, "des", []string{"desarrollar"}},
@@ -60,6 +61,7 @@ func TestBuildPalette(t *testing.T) {
 		{opsRegistry, "pot", []string{"potencia"}},
 		{opsRegistry, "rad", []string{"radical", "radicalizar"}},
 		{opsRegistry, "radicali", []string{"radicalizar"}},
+		{opsRegistry, "res", []string{"resolver"}},
 		{opsRegistry, "zzz", []string{}},
 	}
 	for _, c := range cases {
@@ -78,6 +80,8 @@ func TestMatchTemplateRadicalYRadicalizar(t *testing.T) {
 		{"/radical", "radical"},
 		{"/radicali", "radicalizar"},
 		{"/radicalizar", "radicalizar"},
+		{"/res", "resolver"},
+		{"/resolver", "resolver"},
 	}
 	for _, c := range cases {
 		tpl, ok := matchTemplate(opsRegistry, c.in)
@@ -174,7 +178,7 @@ func TestPaletteAbreEnPanel1(t *testing.T) {
 	if !m.palette.Open {
 		t.Fatal("debe abrirse con '/'")
 	}
-	if !reflect.DeepEqual(names(m.palette.List), []string{"ecuacion", "expresion", "funcion", "limpiar", "puntos"}) {
+	if !reflect.DeepEqual(names(m.palette.List), []string{"ecuacion", "expresion", "funcion", "inecuacion", "limpiar", "puntos", "recta"}) {
 		t.Fatalf("lista de declaraciones incorrecta: %v", names(m.palette.List))
 	}
 	if m.palette.Sel != 0 || m.palette.Anchor != FocusDecl {
@@ -217,13 +221,14 @@ func TestPaletteNavegacionClamp(t *testing.T) {
 	m.paletteDown()
 	m.paletteDown()
 	m.paletteDown()
-	if m.palette.Sel != 4 {
-		t.Fatalf("la selección debe quedarse en el último (4), quedó %d", m.palette.Sel)
+	if m.palette.Sel != 5 {
+		t.Fatalf("la selección debe quedarse en el último (5), quedó %d", m.palette.Sel)
 	}
 	m.paletteUp()
-	if m.palette.Sel != 3 {
-		t.Fatalf("Shift+Tab debe subir a 3, quedó %d", m.palette.Sel)
+	if m.palette.Sel != 4 {
+		t.Fatalf("Shift+Tab debe subir a 4, quedó %d", m.palette.Sel)
 	}
+	m.paletteUp()
 	m.paletteUp()
 	m.paletteUp()
 	m.paletteUp()

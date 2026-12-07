@@ -23,3 +23,11 @@ func evaluateCmd(decl engine.Decl, command, varName string, reqID int) tea.Cmd {
 		return ResultMsg{ReqID: reqID, Steps: steps, Err: err}
 	}
 }
+
+// evaluateRequestCmd ejecuta una petición con objetos auxiliares (rectas).
+func evaluateRequestCmd(req engine.Request, reqID int) tea.Cmd {
+	return func() tea.Msg {
+		steps, err := engine.EvaluateRequest(req)
+		return ResultMsg{ReqID: reqID, Steps: steps, Err: err}
+	}
+}

@@ -387,6 +387,123 @@ func TestRadicalizarFlujo(t *testing.T) {
 	}
 }
 
+func TestResolverFlujo(t *testing.T) {
+	m := newFlowModel()
+	m.declInput.SetValue("/ecuacion x^4-3x^2+2=0")
+	m.handleEnter()
+	if _, ok := m.objs["e1"]; !ok {
+		t.Fatal("la ecuación no se declaró")
+	}
+	m.cmdInput.SetValue("/resolver")
+	cmd := m.handleEnter()
+	if cmd == nil {
+		t.Fatal("/resolver debe ejecutarse sin argumentos")
+	}
+	res := mustResultMsg(t, cmd)
+	if res.Err != nil {
+		t.Fatalf("resolver falló: %v", res.Err)
+	}
+	all := strings.Join(res.Steps, " ")
+	if !strings.Contains(all, "x = sqrt(2)") || !strings.Contains(all, "x = -1") {
+		t.Fatalf("raíces ausentes: %v", res.Steps)
+	}
+
+	m.switchPanel()
+	m.declInput.SetValue("/ecuacion 8/h=5/x")
+	m.handleEnter()
+	m.cmdInput.SetValue("/resolver e2 h")
+	cmd = m.handleEnter()
+	if cmd == nil {
+		t.Fatal("/resolver e2 h debe lanzar un comando")
+	}
+	res = mustResultMsg(t, cmd)
+	if res.Err != nil {
+		t.Fatalf("resolver e2 h falló: %v", res.Err)
+	}
+	if !strings.Contains(strings.Join(res.Steps, " "), "h = 8*x/5") {
+		t.Fatalf("despeje ausente: %v", res.Steps)
+	}
+}
+
+func TestResolverInecuacionFlujo(t *testing.T) {
+	m := newFlowModel()
+	m.declInput.SetValue("/inecuacion (2x-5)/(x+1) <= 1")
+	m.handleEnter()
+	d, ok := m.objs["i1"]
+	if !ok || d.Tipo != engine.DeclInecuacion {
+		t.Fatalf("inecuación no declarada correctamente: %+v", m.objs)
+	}
+	m.cmdInput.SetValue("/resolver")
+	cmd := m.handleEnter()
+	if cmd == nil {
+		t.Fatal("/resolver debe ejecutarse sobre una inecuación")
+	}
+	res := mustResultMsg(t, cmd)
+	if res.Err != nil {
+		t.Fatalf("resolver inecuación falló: %v", res.Err)
+	}
+	all := strings.Join(res.Steps, " ")
+	if !strings.Contains(all, "Solución: (-1, 6]") {
+		t.Fatalf("solución ausente: %v", res.Steps)
+	}
+
+	m.switchPanel()
+	m.declInput.SetValue("/inecuacion -4 < 5-3x <= 14")
+	m.handleEnter()
+	m.cmdInput.SetValue("/resolver i2 x")
+	cmd = m.handleEnter()
+	if cmd == nil {
+		t.Fatal("/resolver i2 x debe lanzar un comando")
+	}
+	res = mustResultMsg(t, cmd)
+	if res.Err != nil {
+		t.Fatalf("resolver cadena falló: %v", res.Err)
+	}
+	if !strings.Contains(strings.Join(res.Steps, " "), "Solución: [-3, 3)") {
+		t.Fatalf("solución de cadena ausente: %v", res.Steps)
+	}
+}
+
+func TestResolverInecuacionCuadraticaFlujo(t *testing.T) {
+	m := newFlowModel()
+	m.declInput.SetValue("/inecuacion (2x-5)/(x+1) <= 1")
+	m.handleEnter()
+	if d, ok := m.objs["i1"]; !ok || d.Tipo != engine.DeclInecuacion {
+		t.Fatalf("inecuación no declarada: %+v", m.objs)
+	}
+	m.cmdInput.SetValue("/resolver")
+	cmd := m.handleEnter()
+	if cmd == nil {
+		t.Fatal("/resolver debe ejecutarse sobre una inecuación")
+	}
+	res := mustResultMsg(t, cmd)
+	if res.Err != nil {
+		t.Fatalf("resolver inecuación falló: %v", res.Err)
+	}
+	all := strings.Join(res.Steps, " ")
+	for _, frag := range []string{"Solución: (-1, 6]", "Denominador: x + 1"} {
+		if !strings.Contains(all, frag) {
+			t.Fatalf("falta %q en: %v", frag, res.Steps)
+		}
+	}
+
+	m.switchPanel()
+	m.declInput.SetValue("/inecuacion x^2 < 2x+8")
+	m.handleEnter()
+	m.cmdInput.SetValue("/resolver i2")
+	cmd = m.handleEnter()
+	if cmd == nil {
+		t.Fatal("/resolver i2 debe lanzar un comando")
+	}
+	res = mustResultMsg(t, cmd)
+	if res.Err != nil {
+		t.Fatalf("resolver i2 falló: %v", res.Err)
+	}
+	if !strings.Contains(strings.Join(res.Steps, " "), "Solución: (-2, 4)") {
+		t.Fatalf("solución ausente: %v", res.Steps)
+	}
+}
+
 func TestFactorizarCuadradoFlujo(t *testing.T) {
 	m := newFlowModel()
 	m.declInput.SetValue("/expresion 2x^2-12x+11")

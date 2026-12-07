@@ -12,13 +12,19 @@ Flujo rápido
 Panel 1 — declaración
 ---------------------
   /puntos (1,2) (3,4) (5,6)   Puntos para interpolar
+  /puntos (5,6)               Un punto para operaciones de rectas
+  /recta (1,2) (3,4)          Recta por dos puntos
+  /recta (1,2) -m -3          Recta por punto y pendiente
+  /recta 2x+3y-6=0            Recta en forma general
   /funcion 2x+2               Función sin "="
   /expresion x^2+1            Expresión sin "="
   /ecuacion 2x+2=0            Ecuación con un "="
+  /inecuacion x^2<2x+8        Inecuación con <, <=, > o >=
 
-Auto-nombres: e1 (ecuación), f1 (función), p1 (expresión),
-t1 (puntos). El comando /lagrange o /newton puede citar el objeto
-(/newton t1) o usar el último declarado.
+Auto-nombres: e1 (ecuación), i1 (inecuación), f1 (función),
+p1 (expresión), t1 (puntos), r1 (recta). /lagrange y /newton
+pueden citar el objeto (/newton t1) o usar el último declarado.
+Los puntos y las rectas aceptan fracciones: (1/2,3/4).
 
 Panel 2 — operaciones
 ---------------------
@@ -26,10 +32,16 @@ Panel 2 — operaciones
   /newton   [objeto]   Interpolación por diferencias divididas
   /factorizar [obj]    Factoriza enteros, polinomios o fracciones
   /factorizar -cuadrado [objeto]  Completa el cuadrado de una cuadrática
+  /resolver [ecuación/inecuación] [var]  Resuelve y da soluciones o intervalos
   /desarrollar [obj]   Desarrollo de productos notables
   /potencia [objeto]   Simplificación exacta de potencias
   /radical  [objeto]   Simplificación exacta de radicales
   /radicalizar [objeto] Racionaliza fracciones con raíces
+  /ecuacionrecta [recta|puntos]  Pendiente, formas y cortes
+  /paralela r1 t1      Recta paralela por un punto
+  /perpendicular r1 t1 Recta perpendicular por un punto
+  /distancia r1 t1     Distancia de un punto a una recta
+  /interseccion r1 r2  Intersección de dos rectas
   /limpiar             Borra objetos, historial, salida e inputs
 
 /limpiar funciona desde cualquier panel y pide confirmación (s/N).
@@ -47,8 +59,19 @@ muestra automáticamente su factorización.
   /expresion 2x^2+5x-12             → /factorizar
   /expresion (x^2-1)/(x-1)          → /factorizar
   /expresion 2x^2-12x+11            → /factorizar -cuadrado
+  /ecuacion x^4-3x^2+2=0           → /resolver
+  /ecuacion 8/h=5/x                → /resolver h
+  /inecuacion x(x-1)(x+2)>0        → /resolver
+  /inecuacion (2x-5)/(x+1)<=1      → /resolver
+  /inecuacion -4 < 5-3x <= 14      → /resolver
 /factorizar combina fracciones algebraicas, factoriza numerador y
 denominador y cancela los factores comunes.
+/resolver exige una ecuación o inecuación declarada. Si hay una sola
+variable la infiere; con varias, indica la variable objetivo. Para
+ecuaciones admite lineales, cuadráticas, bicuadradas, racionales,
+valor absoluto (abs(x) o |x|), radicales con factor común y despejes
+lineales. Para inecuaciones devuelve intervalos y comprueba el dominio.
+Solo devuelve soluciones reales exactas.
 /factorizar -cuadrado reescribe ax^2+bx+c como a(x-h)^2+k, muestra
 el proceso y el vértice. Requiere una sola variable y coeficientes
 racionales.
@@ -57,6 +80,26 @@ denominador es un binomio con raíces cuadradas; después simplifica y
 cancela factores comunes.
 Para extraer una raíz nueva, declara raiz(expr) o raiz(n, expr);
 /radical se encarga de simplificarla.
+
+Rectas
+------
+/recta admite dos puntos, un punto con pendiente o una ecuación:
+  /recta (1,2) (3,4)
+  /recta (1,2) -m -3
+  /recta 2x+3y-6=0
+/ecuacionrecta muestra pendiente, ordenada al origen, cortes con
+los ejes, forma punto-pendiente, pendiente-ordenada y forma general.
+  /ecuacionrecta r1
+  /ecuacionrecta t1        (t1 debe tener 2+ puntos colineales)
+/paralela, /perpendicular y /distancia necesitan una recta y un
+/puntos con un único punto:
+  /paralela r1 t1
+  /perpendicular r1 t1
+  /distancia r1 t1
+/interseccion recibe dos rectas:
+  /interseccion r1 r2
+Los resultados usan fracciones exactas. Si la distancia es
+irracional se muestra como radical y con una aproximación.
 
 Matemáticas exactas
 -------------------
@@ -91,7 +134,9 @@ Atajos
   Shift+Tab        Saltar al siguiente campo "?"
   Enter            Guardar declaración o ejecutar operación
   ↑/↓              Historial (panel 2) o navegar la paleta
-  PgUp/PgDn        Scroll del panel de salida
+  Shift+↑/↓        Scroll línea a línea en la salida
+  PgUp/PgDn        Scroll de página en la salida
+  Rueda / barra    Scroll; clic en la barra salta y arrastra
   Ctrl+H           Abrir/cerrar esta ayuda
   Ctrl+L           Abrir la confirmación para limpiar todo
   Ctrl+O           Selector de sesiones
@@ -100,6 +145,10 @@ Atajos
   Ctrl+S           Guardar la sesión ahora
   F2               Copiar la salida al portapapeles
   Esc / Ctrl+C     Cerrar la ayuda/paleta o salir
+
+La salida larga se desplaza con la rueda, PgUp/PgDn, Shift+↑/↓ o
+arrastrando la barra del borde derecho. Si estás leyendo hacia
+arriba, la salida nueva no mueve la vista.
 
 Sesiones
 --------

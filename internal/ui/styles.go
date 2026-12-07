@@ -74,6 +74,12 @@ var (
 	levelInfoStyle    = lipgloss.NewStyle().Foreground(colorInfo)
 )
 
+// Barra de scroll del panel de salida
+var (
+	scrollbarTrackStyle = lipgloss.NewStyle().Foreground(colorInactive)
+	scrollbarThumbStyle = lipgloss.NewStyle().Foreground(colorOutput).Bold(true)
+)
+
 var helpStyle = lipgloss.NewStyle().
 	Foreground(colorInfo)
 

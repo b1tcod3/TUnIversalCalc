@@ -78,6 +78,8 @@ func TestPretty(t *testing.T) {
 		{"variable con pi", "spider", "spider"},
 		{"variable con sqrt", "sqrtx", "sqrtx"},
 		{"resta y multiplicacion", "2*3-1", "2·3−1"},
+		{"menor o igual", "x<=3", "x≤3"},
+		{"mayor o igual", "x>=-1", "x≥−1"},
 		{"sin cambios", "sin(x)", "sin(x)"},
 		{"vacio", "", ""},
 	}

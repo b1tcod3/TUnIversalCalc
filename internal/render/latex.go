@@ -9,6 +9,8 @@ import "strings"
 //   - pi → \pi, inf → \infty
 //   - +, -, =, / se rodean de espacios (el '-' unitario no)
 func ToLatex(s string) string {
+	s = strings.ReplaceAll(s, "<=", ` \le `)
+	s = strings.ReplaceAll(s, ">=", ` \ge `)
 	s = replaceIdent(s, "pi", `\pi`)
 	s = replaceIdent(s, "inf", `\infty`)
 	s = wrapRaiz(s)
@@ -150,7 +152,7 @@ func spaceOperators(s string) string {
 	for i := range len(s) {
 		c := s[i]
 		switch c {
-		case '+', '=':
+		case '+', '=', '<', '>':
 			spacedOp(&b, &prev, string(c))
 		case '-':
 			if wantSpace(prev) {
@@ -180,7 +182,8 @@ func spaceOperators(s string) string {
 // solo cuando prev es un operando real (no inicio, espacio ni operador).
 func wantSpace(prev byte) bool {
 	return prev != 0 && prev != ' ' &&
-		prev != '+' && prev != '-' && prev != '*' && prev != '/' && prev != '='
+		prev != '+' && prev != '-' && prev != '*' && prev != '/' &&
+		prev != '=' && prev != '<' && prev != '>'
 }
 
 // spacedOp escribe op rodeado de espacios (si no los hay ya).

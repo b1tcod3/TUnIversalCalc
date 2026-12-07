@@ -19,6 +19,8 @@ const (
 	TokRParen
 	TokComma
 	TokEq
+	TokRel
+	TokPipe
 )
 
 // Token es una unidad léxica con su posición (índice en la cadena).
@@ -53,8 +55,11 @@ var unsupportedFuncs = map[string]bool{
 	"sec": true, "csc": true, "cot": true,
 }
 
-// lex convierte la expresión en tokens. Los espacios se ignoran; las comas
+// lex convierte la expresión en tokens.
+//
 // se conservan para separar los argumentos de raiz(n, expr).
+//
+//nolint:gocyclo // clasificación de caracteres y tokens simbólicos Los espacios se ignoran; las comas
 func lex(src string) ([]Token, error) {
 	var toks []Token
 	for i := 0; i < len(src); {
@@ -87,6 +92,15 @@ func lex(src string) ([]Token, error) {
 				toks = append(toks, tok)
 			}
 			i = next
+		case c == '<' || c == '>':
+			op := string(c)
+			start := i
+			i++
+			if i < len(src) && src[i] == '=' {
+				op += "="
+				i++
+			}
+			toks = append(toks, Token{Kind: TokRel, Text: op, Pos: start})
 		default:
 			tok, ok := lexSymbol(c, i)
 			if !ok {
@@ -161,6 +175,8 @@ func lexSymbol(c byte, pos int) (Token, bool) {
 		return Token{Kind: TokComma, Text: ",", Pos: pos}, true
 	case '=':
 		return Token{Kind: TokEq, Text: "=", Pos: pos}, true
+	case '|':
+		return Token{Kind: TokPipe, Text: "|", Pos: pos}, true
 	}
 	return Token{}, false
 }

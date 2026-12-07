@@ -40,6 +40,38 @@ func TestParsePrecedence(t *testing.T) {
 	}
 }
 
+func TestParseInequality(t *testing.T) {
+	cases := []struct {
+		in   string
+		rels []string
+	}{
+		{"x^2-2x-8<0", []string{"x^2 - 2*x - 8 < 0"}},
+		{"-4 < 5-3x <= 14", []string{"-4 < 5 - 3*x", "5 - 3*x <= 14"}},
+		{"|x-4|<3", []string{"abs(x - 4) < 3"}},
+		{"3 >= x >= -1", []string{"3 >= x", "x >= -1"}},
+	}
+	for _, c := range cases {
+		ineq, err := ParseInequality(c.in)
+		if err != nil {
+			t.Fatalf("ParseInequality(%q): %v", c.in, err)
+		}
+		if len(ineq.Relations) != len(c.rels) {
+			t.Fatalf("ParseInequality(%q): %d relaciones, se esperaban %d", c.in, len(ineq.Relations), len(c.rels))
+		}
+		for i, rel := range ineq.Relations {
+			got := rel.Left.Ascii() + " " + rel.Op + " " + rel.Right.Ascii()
+			if got != c.rels[i] {
+				t.Errorf("ParseInequality(%q)[%d] = %q, se esperaba %q", c.in, i, got, c.rels[i])
+			}
+		}
+	}
+	for _, in := range []string{"x", "x<", "<3", "x<3=", ""} {
+		if _, err := ParseInequality(in); err == nil {
+			t.Errorf("ParseInequality(%q) debe fallar", in)
+		}
+	}
+}
+
 func TestParseEquation(t *testing.T) {
 	cases := []struct {
 		in, lhs, rhs string
@@ -79,6 +111,26 @@ func TestParseErrors(t *testing.T) {
 	for _, in := range []string{"2x+2=", "2x=0=1"} {
 		if _, _, err := ParseEquation(in); err == nil {
 			t.Errorf("ParseEquation(%q) debe fallar", in)
+		}
+	}
+}
+
+func TestParseValorAbsoluto(t *testing.T) {
+	cases := []struct{ in, want string }{
+		{"|x-4|", "abs(x - 4)"},
+		{"3|x-4|", "3*abs(x - 4)"},
+		{"|x|+1", "abs(x) + 1"},
+		{"abs(x-4)", "abs(x - 4)"},
+	}
+	for _, c := range cases {
+		got := mustParse(t, c.in).Ascii()
+		if got != c.want {
+			t.Errorf("ParseExpr(%q) = %q, se esperaba %q", c.in, got, c.want)
+		}
+	}
+	for _, in := range []string{"|x", "x|", "||x|"} {
+		if _, err := ParseExpr(in); err == nil {
+			t.Errorf("ParseExpr(%q) debe fallar", in)
 		}
 	}
 }

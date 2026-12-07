@@ -14,13 +14,19 @@ type Template struct {
 // falta citarlos: si se omite el nombre, se opera sobre el último.
 var opsRegistry = []Template{
 	{Trigger: "desarrollar", InsertText: "/desarrollar ?", Desc: "Desarrollo de productos notables"},
+	{Trigger: "distancia", InsertText: "/distancia ? ?", Desc: "Distancia de un punto a una recta"},
+	{Trigger: "ecuacionrecta", InsertText: "/ecuacionrecta ?", Desc: "Formas y características de una recta"},
 	{Trigger: "factorizar", InsertText: "/factorizar ?", Desc: "Factorización de enteros, polinomios o fracciones"},
+	{Trigger: "interseccion", InsertText: "/interseccion ? ?", Desc: "Intersección de dos rectas"},
 	{Trigger: "lagrange", InsertText: "/lagrange ?", Desc: "Interpolación de Lagrange"},
 	{Trigger: "limpiar", InsertText: "/limpiar", Desc: "Borra todo el espacio de trabajo (pide confirmación)"},
 	{Trigger: "newton", InsertText: "/newton ?", Desc: "Interpolación de Newton (diferencias divididas)"},
+	{Trigger: "paralela", InsertText: "/paralela ? ?", Desc: "Recta paralela por un punto"},
+	{Trigger: "perpendicular", InsertText: "/perpendicular ? ?", Desc: "Recta perpendicular por un punto"},
 	{Trigger: "potencia", InsertText: "/potencia ?", Desc: "Simplificación exacta de potencias"},
 	{Trigger: "radical", InsertText: "/radical ?", Desc: "Simplificación exacta de radicales"},
 	{Trigger: "radicalizar", InsertText: "/radicalizar ?", Desc: "Racionalización de fracciones con raíces"},
+	{Trigger: "resolver", InsertText: "/resolver ?", Desc: "Resolución exacta de ecuaciones"},
 }
 
 // Registro de plantillas de DECLARACIÓN (panel 1). Los objetos se nombran
@@ -30,8 +36,10 @@ var declRegistry = []Template{
 	{Trigger: "ecuacion", InsertText: "/ecuacion ?", Desc: "Ecuación (auto-e1): ej. 2x+2=0"},
 	{Trigger: "expresion", InsertText: "/expresion ?", Desc: "Expresión (auto-p1): ej. x^2+1"},
 	{Trigger: "funcion", InsertText: "/funcion ?", Desc: "Función (auto-f1): ej. 2x+2"},
+	{Trigger: "inecuacion", InsertText: "/inecuacion ?", Desc: "Inecuación (auto-i1): ej. x^2-2x-8<0"},
 	{Trigger: "limpiar", InsertText: "/limpiar", Desc: "Borra todo el espacio de trabajo (pide confirmación)"},
 	{Trigger: "puntos", InsertText: "/puntos ?", Desc: "Puntos (auto-t1): ej. (1,2) (3,4)"},
+	{Trigger: "recta", InsertText: "/recta ?", Desc: "Recta (auto-r1): (1,2) (3,4), (1,2) -m -3 o 2x+3y-6=0"},
 }
 
 // matchTemplate busca una plantilla por prefijo (mínimo 3 caracteres) para

@@ -59,6 +59,8 @@ func ToSubscript(s string) string {
 // Pretty convierte una expresión ASCII a su presentación Unicode:
 // x^2 -> x², x^(2y) -> x²ʸ, sqrt -> √, pi -> π, * -> ·, - -> −
 func Pretty(s string) string {
+	s = strings.ReplaceAll(s, "<=", "≤")
+	s = strings.ReplaceAll(s, ">=", "≥")
 	s = prettyRaiz(s)
 	s = replaceIdent(s, "sqrt", SqrtSymbol)
 	s = replaceIdent(s, "pi", PiSymbol)

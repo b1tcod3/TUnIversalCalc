@@ -92,6 +92,34 @@ func comprobarRestauracionSesion(t *testing.T, data SessionData) {
 	}
 }
 
+func TestLineSessionRoundtrip(t *testing.T) {
+	withTempSessions(t)
+
+	d, err := engine.ParseDecl("/recta (1/2,3/4) -m -2")
+	if err != nil {
+		t.Fatalf("ParseDecl recta: %v", err)
+	}
+	d.Nombre = "r1"
+	data := SessionData{
+		Objects:  map[string]engine.Decl{"r1": d},
+		Counters: map[engine.DeclType]int{engine.DeclRecta: 1},
+	}
+	if err := SaveSession("rectas", data); err != nil {
+		t.Fatalf("SaveSession: %v", err)
+	}
+	loaded, err := LoadSession("rectas")
+	if err != nil {
+		t.Fatalf("LoadSession: %v", err)
+	}
+	line := loaded.Objects["r1"]
+	if line.Tipo != engine.DeclRecta || line.Line == nil {
+		t.Fatalf("recta no restaurada: %+v", line)
+	}
+	if line.Line.A != d.Line.A || line.Line.B != d.Line.B || line.Line.C != d.Line.C {
+		t.Fatalf("coeficientes no restaurados: %+v, se esperaba %+v", line.Line, d.Line)
+	}
+}
+
 func TestSessionListAndLast(t *testing.T) {
 	withTempSessions(t)
 

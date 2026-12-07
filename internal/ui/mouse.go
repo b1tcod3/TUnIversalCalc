@@ -6,9 +6,11 @@ import tea "github.com/charmbracelet/bubbletea"
 // eventos que deben seguir su curso normal.
 func (m *Model) handleMouse(msg tea.MouseMsg) (tea.Cmd, bool) {
 	if m.picker.open {
+		m.scrollbarDragging = false
 		return nil, true
 	}
 	if m.helpOpen {
+		m.scrollbarDragging = false
 		switch msg.Button {
 		case tea.MouseButtonWheelUp:
 			m.helpViewport.ScrollUp(3)
@@ -23,6 +25,10 @@ func (m *Model) handleMouse(msg tea.MouseMsg) (tea.Cmd, bool) {
 		var cmd tea.Cmd
 		m.output, cmd = m.output.Update(msg)
 		return cmd, true
+	}
+
+	if m.handleScrollbarMouse(msg) {
+		return nil, true
 	}
 
 	if msg.Action != tea.MouseActionPress || msg.Button != tea.MouseButtonLeft {

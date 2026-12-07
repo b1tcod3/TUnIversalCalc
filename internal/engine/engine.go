@@ -6,32 +6,51 @@ import (
 	"strings"
 )
 
-// Evaluate es la interfaz asíncrona del motor: recibe el objeto declarado
-// (sobre el que ya resolvió la UI) y el comando del panel 2, y devuelve los
-// pasos del cálculo para el panel de salida. El tercer argumento se conserva
-// por compatibilidad con la UI, que hoy lo resuelve pero no lo necesita.
-//
-// El motor combina un parser simbólico (para funciones/expresiones) con
-// operaciones de cálculo numérico (interpolación polinómica). Los métodos
-// de interpolación trabajan sobre puntos declarados con /puntos.
-func Evaluate(decl Decl, command, _ string) ([]string, error) {
-	if decl.Nombre == "" {
+// Request es una evaluación del motor. Target es el objeto principal; Aux
+// contiene objetos adicionales para operaciones de rectas (por ejemplo, la
+// segunda recta de /interseccion o el punto de /paralela).
+type Request struct {
+	Target  Decl
+	Aux     []Decl
+	Command string
+	Var     string
+}
+
+// Evaluate es la interfaz histórica para operaciones sobre un solo objeto.
+func Evaluate(decl Decl, command, variable string) ([]string, error) {
+	return EvaluateRequest(Request{Target: decl, Command: command, Var: variable})
+}
+
+// EvaluateRequest ejecuta una petición con uno o más objetos declarados.
+func EvaluateRequest(req Request) ([]string, error) {
+	if req.Target.Nombre == "" {
 		return nil, errors.New("objeto vacío: declara uno en el panel 1 (/puntos (1,2) (3,4))")
 	}
 
-	op := normalizeOp(command)
+	op := normalizeOp(req.Command)
 	if op == "" {
 		return nil, errors.New("comando vacío en el panel 2")
 	}
 
 	steps := []string{
-		"Objeto: " + decl.Nombre + "  —  " + decl.Latex,
+		"Objeto: " + req.Target.Nombre + "  —  " + req.Target.Latex,
 	}
-	tail, err := evalOp(decl, op)
+	tail, err := evalRequestOp(req, op)
 	if err != nil {
 		return nil, err
 	}
 	return append(steps, tail...), nil
+}
+
+func evalRequestOp(req Request, op string) ([]string, error) {
+	word := op
+	if f := strings.Fields(op); len(f) > 0 {
+		word = f[0]
+	}
+	if isLineCommandWord(word) {
+		return evalLineCommand(req, word)
+	}
+	return evalOp(req.Target, op, req.Var)
 }
 
 // normalizeOp limpia el comando del panel 2: minúsculas, sin "/" inicial
@@ -45,7 +64,7 @@ func normalizeOp(command string) string {
 // evalOp despacha la operación reconocida y devuelve los pasos que siguen
 // a la cabecera común del objeto. Las operaciones de interpolación bind
 // sobre el objeto declarado.
-func evalOp(decl Decl, op string) ([]string, error) {
+func evalOp(decl Decl, op, variable string) ([]string, error) {
 	word := op
 	if f := strings.Fields(op); len(f) > 0 {
 		word = f[0]
@@ -56,6 +75,8 @@ func evalOp(decl Decl, op string) ([]string, error) {
 		return evalLagrange(decl)
 	case strings.HasPrefix(word, "newton"):
 		return evalNewton(decl)
+	case strings.HasPrefix(word, "resolver"):
+		return evalResolver(decl, variable)
 	case strings.HasPrefix(word, "factor"):
 		return evalFactorizar(decl, op)
 	case strings.HasPrefix(word, "potencia"):
@@ -68,7 +89,7 @@ func evalOp(decl Decl, op string) ([]string, error) {
 		return evalDesarrollar(decl)
 	default:
 		return nil, fmt.Errorf(
-			"operación no reconocida: %q — usa /lagrange, /newton, /factorizar, /potencia, /radical, /radicalizar o /desarrollar",
+			"operación no reconocida: %q — usa /lagrange, /newton, /resolver, /factorizar, /potencia, /radical, /radicalizar o /desarrollar",
 			word,
 		)
 	}

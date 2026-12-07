@@ -16,8 +16,8 @@
  │ Panel 1 — declaración                                                      │
  │ ---------------------                                                      │
  │   /puntos (1,2) (3,4) (5,6)   Puntos para interpolar                       │
- │   /funcion 2x+2               Función sin "="                              │
- │   /expresion x^2+1            Expresión sin "="                            │
+ │   /puntos (5,6)               Un punto para operaciones de rectas          │
+ │   /recta (1,2) (3,4)          Recta por dos puntos                         │
  │                                                                            │
  │ ↑/↓ línea · PgUp/PgDn página · Esc o Ctrl+H cerrar                         │
  ╰────────────────────────────────────────────────────────────────────────────╯
