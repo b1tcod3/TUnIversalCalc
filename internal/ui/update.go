@@ -373,10 +373,12 @@ func (m *Model) handleEnterCmd() tea.Cmd {
 		}
 	}
 	if tpl, ok := matchTemplate(opsRegistry, m.cmdInput.Value()); ok {
-		// /potencia, /radical, /radicalizar y /resolver no necesitan
-		// argumentos: si se escriben completos, se ejecutan directamente.
+		// /potencia, /radical, /radicalizar, /resolver y /circunferencia
+		// no necesitan argumentos: si se escriben completos, se ejecutan
+		// directamente sobre el último objeto.
 		full := strings.ToLower(strings.TrimSpace(strings.TrimPrefix(m.cmdInput.Value(), "/")))
-		executableWithoutArgs := isObjectOnlyCommand(tpl.Trigger) || isResolverCommand(tpl.Trigger)
+		executableWithoutArgs := isObjectOnlyCommand(tpl.Trigger) ||
+			isResolverCommand(tpl.Trigger) || isCircleCommand(tpl.Trigger)
 		if !executableWithoutArgs || full != tpl.Trigger {
 			m.insertTemplate(tpl)
 			return nil
@@ -389,6 +391,9 @@ func (m *Model) handleEnterCmd() tea.Cmd {
 	}
 	if isLineCommand(val) {
 		return m.executeLineCommand(val)
+	}
+	if isCircleCommand(val) {
+		return m.executeCircleCommand(val)
 	}
 	decl, varName, ok := m.resolveTarget(val)
 	if !ok {

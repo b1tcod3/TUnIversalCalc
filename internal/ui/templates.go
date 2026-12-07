@@ -13,6 +13,7 @@ type Template struct {
 // Registro de plantillas de OPERACIÓN (panel 2). Los objetos no hacen
 // falta citarlos: si se omite el nombre, se opera sobre el último.
 var opsRegistry = []Template{
+	{Trigger: "circunferencia", InsertText: "/circunferencia ?", Desc: "Ecuación de la circunferencia desde centro y punto"},
 	{Trigger: "desarrollar", InsertText: "/desarrollar ?", Desc: "Desarrollo de productos notables"},
 	{Trigger: "distancia", InsertText: "/distancia ? ?", Desc: "Distancia de un punto a una recta"},
 	{Trigger: "ecuacionrecta", InsertText: "/ecuacionrecta ?", Desc: "Formas y características de una recta"},

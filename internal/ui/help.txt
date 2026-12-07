@@ -37,6 +37,7 @@ Panel 2 — operaciones
   /potencia [objeto]   Simplificación exacta de potencias
   /radical  [objeto]   Simplificación exacta de radicales
   /radicalizar [objeto] Racionaliza fracciones con raíces
+  /circunferencia t1   Ecuación desde centro y punto de paso
   /ecuacionrecta [recta|puntos]  Pendiente, formas y cortes
   /paralela r1 t1      Recta paralela por un punto
   /perpendicular r1 t1 Recta perpendicular por un punto
@@ -100,6 +101,20 @@ los ejes, forma punto-pendiente, pendiente-ordenada y forma general.
   /interseccion r1 r2
 Los resultados usan fracciones exactas. Si la distancia es
 irracional se muestra como radical y con una aproximación.
+
+Circunferencias
+---------------
+/circunferencia calcula centro, radio, forma estándar y forma general.
+El primer punto es el centro y el segundo pertenece a la circunferencia.
+  /puntos (-1,4) (3,-2)
+  /circunferencia t1
+También acepta dos objetos con un único punto cada uno; es la forma
+recomendada si el centro y el punto comparten la coordenada x:
+  /puntos (-1,4)     (t1: centro)
+  /puntos (3,-2)     (t2: punto de paso)
+  /circunferencia t1 t2
+La salida incluye la distancia al cuadrado, el radio exacto simplificado
+y una aproximación decimal cuando el radio es irracional.
 
 Matemáticas exactas
 -------------------

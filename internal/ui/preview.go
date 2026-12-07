@@ -59,6 +59,15 @@ func (m *Model) handlePreviewTick(msg previewTickMsg) tea.Cmd {
 		}
 		return previewEvalRequestCmd(req, msg.Seq)
 	}
+	if isCircleCommand(val) {
+		req, ok := m.previewCircleRequest(val)
+		if !ok {
+			m.preview.text = ""
+			m.preview.err = nil
+			return nil
+		}
+		return previewEvalRequestCmd(req, msg.Seq)
+	}
 	decl, varName, ok := m.previewTarget(val)
 	if !ok {
 		m.preview.text = ""

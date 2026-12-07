@@ -7,8 +7,9 @@ import (
 )
 
 // Request es una evaluación del motor. Target es el objeto principal; Aux
-// contiene objetos adicionales para operaciones de rectas (por ejemplo, la
-// segunda recta de /interseccion o el punto de /paralela).
+// contiene objetos adicionales para operaciones geométricas (por ejemplo, la
+// segunda recta de /interseccion, el punto de /paralela o el punto de paso de
+// /circunferencia).
 type Request struct {
 	Target  Decl
 	Aux     []Decl
@@ -46,6 +47,9 @@ func evalRequestOp(req Request, op string) ([]string, error) {
 	word := op
 	if f := strings.Fields(op); len(f) > 0 {
 		word = f[0]
+	}
+	if isCircleCommandWord(word) {
+		return evalCircunferencia(req)
 	}
 	if isLineCommandWord(word) {
 		return evalLineCommand(req, word)
