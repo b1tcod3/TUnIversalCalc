@@ -37,6 +37,7 @@ Panel 2 — operaciones
   /potencia [objeto]   Simplificación exacta de potencias
   /radical  [objeto]   Simplificación exacta de radicales
   /radicalizar [objeto] Racionaliza fracciones con raíces
+  /convertir -radianes|-grados [objeto]  Convierte ángulos grados↔radianes
   /circunferencia t1   Ecuación desde centro y punto (o -diametro)
   /ecuacionrecta [recta|puntos]  Pendiente, formas y cortes
   /paralela r1 t1      Recta paralela por un punto
@@ -137,6 +138,27 @@ La bandera -diametro también se acepta al final del comando. Sin la
 bandera, el comportamiento centro + punto de paso no cambia.
 La salida incluye la distancia al cuadrado, el radio exacto simplificado
 y una aproximación decimal cuando el radio es irracional.
+
+Ángulos
+-------
+/convertir opera sobre una /expresion (o /funcion) y necesita una bandera:
+  /convertir -radianes   grados → radianes
+  /convertir -grados     radianes → grados
+Se aceptan también --radianes y --grados; el objeto es opcional y la
+bandera puede ir antes o después:
+  /expresion 300
+  /convertir -radianes
+  → Resultado: 300° = 5*pi/3 rad
+  /expresion 5pi/6
+  /convertir -grados
+  → Resultado: 5*pi/6 rad = 150°
+  /expresion 2
+  /convertir -grados
+  → Resultado exacto: 2 rad = (360/pi)°
+  → Aproximación: 114.592°
+/convertir -radianes exige un número sin pi. /convertir -grados admite
+un número racional o un múltiplo racional de pi (5pi/6, -pi/10, 2pi).
+No admite variables, funciones, potencias de pi ni expresiones mixtas.
 
 Matemáticas exactas
 -------------------

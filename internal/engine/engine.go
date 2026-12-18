@@ -89,11 +89,13 @@ func evalOp(decl Decl, op, variable string) ([]string, error) {
 		return evalRadicalizar(decl)
 	case strings.HasPrefix(word, "radical"):
 		return evalRadical(decl)
+	case strings.HasPrefix(word, "convertir"):
+		return evalConvertir(decl, op)
 	case strings.HasPrefix(word, "desarrollar"):
 		return evalDesarrollar(decl)
 	default:
 		return nil, fmt.Errorf(
-			"operación no reconocida: %q — usa /lagrange, /newton, /resolver, /factorizar, /potencia, /radical, /radicalizar o /desarrollar",
+			"operación no reconocida: %q — usa /lagrange, /newton, /resolver, /factorizar, /potencia, /radical, /radicalizar, /convertir o /desarrollar",
 			word,
 		)
 	}

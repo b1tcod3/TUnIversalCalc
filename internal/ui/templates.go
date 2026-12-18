@@ -14,6 +14,7 @@ type Template struct {
 // falta citarlos: si se omite el nombre, se opera sobre el último.
 var opsRegistry = []Template{
 	{Trigger: "circunferencia", InsertText: "/circunferencia ?", Desc: "Circunferencia desde centro y punto o desde el diámetro (-diametro)"},
+	{Trigger: "convertir", InsertText: "/convertir -radianes ?", Desc: "Conversión de ángulos: -radianes (grados→rad) o -grados (rad→grados)"},
 	{Trigger: "desarrollar", InsertText: "/desarrollar ?", Desc: "Desarrollo de productos notables"},
 	{Trigger: "distancia", InsertText: "/distancia ? ?", Desc: "Distancia entre puntos o de un punto a una recta"},
 	{Trigger: "ecuacionrecta", InsertText: "/ecuacionrecta ?", Desc: "Formas y características de una recta"},
