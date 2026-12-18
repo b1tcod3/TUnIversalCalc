@@ -86,6 +86,62 @@ func TestCircunferenciaRadioEntero(t *testing.T) {
 	}
 }
 
+func TestCircunferenciaDiametro(t *testing.T) {
+	d := mustPointDecl(t, "t1", "(-7,4) (5,-12)")
+	steps, err := Evaluate(d, "/circunferencia -diametro", "x")
+	if err != nil {
+		t.Fatalf("Evaluate: %v", err)
+	}
+	all := strings.Join(steps, "\n")
+	for _, want := range []string{
+		"Extremos del diámetro:",
+		"Punto A: (-7, 4)",
+		"Punto B: (5, -12)",
+		"Centro (punto medio): (-1, -4)",
+		"Diferencias: Δx = 5 - (-7) = 12, Δy = -12 - 4 = -16",
+		"Diámetro al cuadrado: d^2 = 12^2 + (-16)^2 = 144 + 256 = 400",
+		"Diámetro: d = 20",
+		"Radio: r = 10",
+		"Forma estándar: (x + 1)^2 + (y + 4)^2 = 100",
+		"Forma general: x^2 + y^2 + 2x + 8y - 83 = 0",
+	} {
+		if !strings.Contains(all, want) {
+			t.Errorf("falta %q en:\n%s", want, all)
+		}
+	}
+
+	// La bandera también se acepta después del objeto.
+	steps, err = Evaluate(d, "/circunferencia t1 -diametro", "x")
+	if err != nil {
+		t.Fatalf("Evaluate bandera al final: %v", err)
+	}
+	if !strings.Contains(strings.Join(steps, "\n"), "Radio: r = 10") {
+		t.Errorf("bandera al final incorrecta:\n%s", strings.Join(steps, "\n"))
+	}
+}
+
+func TestCircunferenciaDiametroDosObjetosYFracciones(t *testing.T) {
+	a := mustPointDecl(t, "t1", "(0,0)")
+	b := mustPointDecl(t, "t2", "(0,5)")
+	req := Request{Target: a, Aux: []Decl{b}, Command: "/circunferencia -diametro t1 t2"}
+	steps, err := EvaluateRequest(req)
+	if err != nil {
+		t.Fatalf("EvaluateRequest: %v", err)
+	}
+	all := strings.Join(steps, "\n")
+	for _, want := range []string{
+		"Centro (punto medio): (0, 5/2)",
+		"Diámetro: d = 5",
+		"Radio: r = 5/2",
+		"Forma estándar: x^2 + (y - 5/2)^2 = 25/4",
+		"Forma general: x^2 + y^2 - 5y = 0",
+	} {
+		if !strings.Contains(all, want) {
+			t.Errorf("falta %q en:\n%s", want, all)
+		}
+	}
+}
+
 func TestCircunferenciaErrores(t *testing.T) {
 	cases := []struct {
 		name string
@@ -126,6 +182,14 @@ func TestCircunferenciaErrores(t *testing.T) {
 				Target:  mustPointDecl(t, "t1", "(1,2)"),
 				Aux:     []Decl{mustPointDecl(t, "t2", "(2,3)"), mustPointDecl(t, "t3", "(3,4)")},
 				Command: "/circunferencia t1 t2 t3",
+			},
+		},
+		{
+			name: "extremos del diámetro iguales",
+			req: Request{
+				Target:  mustPointDecl(t, "t1", "(1,2)"),
+				Aux:     []Decl{mustPointDecl(t, "t2", "(1,2)")},
+				Command: "/circunferencia -diametro t1 t2",
 			},
 		},
 	}

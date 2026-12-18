@@ -40,7 +40,7 @@ func (m *Model) resolveCircleRequest(command string, silent bool) (engine.Reques
 	if len(toks) == 0 {
 		return engine.Request{}, m.lineCommandFail(silent, "comando de circunferencia vacío")
 	}
-	targetName, auxNames, err := circleCommandNames(toks)
+	targetName, auxNames, diameter, err := circleCommandNames(toks)
 	if err != nil {
 		return engine.Request{}, m.lineCommandFail(silent, "%s", err)
 	}
@@ -50,30 +50,42 @@ func (m *Model) resolveCircleRequest(command string, silent bool) (engine.Reques
 	if targetName == "" {
 		return engine.Request{}, m.lineCommandFail(silent, "no hay objetos declarados")
 	}
-	req, err := m.buildCircleRequest(targetName, auxNames, command)
+	req, err := m.buildCircleRequest(targetName, auxNames, diameter, command)
 	if err != nil {
 		return engine.Request{}, m.lineCommandFail(silent, "%s", err)
 	}
 	return req, true
 }
 
-func circleCommandNames(toks []string) (target string, aux []string, err error) {
+func circleCommandNames(toks []string) (target string, aux []string, diameter bool, err error) {
 	if len(toks) == 0 || !strings.HasPrefix(toks[0], "circunferencia") {
-		return "", nil, errors.New("comando de circunferencia no reconocido")
+		return "", nil, false, errors.New("comando de circunferencia no reconocido")
 	}
-	switch len(toks) {
+	args := make([]string, 0, len(toks))
+	for _, tok := range toks[1:] {
+		switch tok {
+		case "-diametro", "--diametro":
+			diameter = true
+		default:
+			if strings.HasPrefix(tok, "-") {
+				return "", nil, false, fmt.Errorf("bandera no reconocida en /circunferencia: %s", tok)
+			}
+			args = append(args, tok)
+		}
+	}
+	switch len(args) {
+	case 0:
+		return "", nil, diameter, nil
 	case 1:
-		return "", nil, nil
+		return args[0], nil, diameter, nil
 	case 2:
-		return toks[1], nil, nil
-	case 3:
-		return toks[1], []string{toks[2]}, nil
+		return args[0], []string{args[1]}, diameter, nil
 	default:
-		return "", nil, errors.New("usa /circunferencia t1 (t1 con dos puntos) o /circunferencia t1 t2 (centro y punto)")
+		return "", nil, false, errors.New("usa /circunferencia [-diametro] t1 o /circunferencia [-diametro] t1 t2")
 	}
 }
 
-func (m *Model) buildCircleRequest(targetName string, auxNames []string, command string) (engine.Request, error) {
+func (m *Model) buildCircleRequest(targetName string, auxNames []string, diameter bool, command string) (engine.Request, error) {
 	target, err := m.lineObject(targetName)
 	if err != nil {
 		return engine.Request{}, err
@@ -81,18 +93,22 @@ func (m *Model) buildCircleRequest(targetName string, auxNames []string, command
 	if target.Tipo != engine.DeclPuntos {
 		return engine.Request{}, fmt.Errorf("%s no es un conjunto de puntos: usa /puntos", targetName)
 	}
+	role := "centro y punto de paso"
+	if diameter {
+		role = "extremos del diámetro"
+	}
 	req := engine.Request{Target: target, Command: command}
 	if len(auxNames) == 0 {
 		if len(target.Points) != 2 {
 			return engine.Request{}, fmt.Errorf(
-				"%s debe contener exactamente dos puntos (centro y punto de paso): /puntos (x1,y1) (x2,y2)",
-				targetName,
+				"%s debe contener exactamente dos puntos (%s): /puntos (x1,y1) (x2,y2)",
+				targetName, role,
 			)
 		}
 		return req, nil
 	}
 	if len(target.Points) != 1 {
-		return engine.Request{}, fmt.Errorf("%s debe contener un único punto: es el centro de la circunferencia", targetName)
+		return engine.Request{}, fmt.Errorf("%s debe contener un único punto: %s", targetName, circlePointRole(diameter, true))
 	}
 	for _, name := range auxNames {
 		aux, err := m.lineObject(name)
@@ -100,9 +116,22 @@ func (m *Model) buildCircleRequest(targetName string, auxNames []string, command
 			return engine.Request{}, err
 		}
 		if aux.Tipo != engine.DeclPuntos || len(aux.Points) != 1 {
-			return engine.Request{}, fmt.Errorf("%s debe contener un único punto: es el punto de paso", name)
+			return engine.Request{}, fmt.Errorf("%s debe contener un único punto: %s", name, circlePointRole(diameter, false))
 		}
 		req.Aux = append(req.Aux, aux)
 	}
 	return req, nil
+}
+
+func circlePointRole(diameter, first bool) string {
+	if diameter {
+		if first {
+			return "es uno de los extremos del diámetro"
+		}
+		return "es el otro extremo del diámetro"
+	}
+	if first {
+		return "es el centro de la circunferencia"
+	}
+	return "es el punto de paso"
 }

@@ -3,9 +3,7 @@ package engine
 import (
 	"errors"
 	"fmt"
-	"math"
 	"math/big"
-	"strconv"
 	"strings"
 )
 
@@ -18,6 +16,9 @@ func isCircleCommandWord(word string) bool {
 // partir de su centro y un punto de paso. Acepta un objeto /puntos con dos
 // puntos (el primero es el centro) o dos objetos /puntos con un único punto.
 func evalCircunferencia(req Request) ([]string, error) {
+	if circleDiameterFlag(req.Command) {
+		return evalCircunferenciaDiametro(req)
+	}
 	center, through, err := circlePoints(req)
 	if err != nil {
 		return nil, err
@@ -25,30 +26,71 @@ func evalCircunferencia(req Request) ([]string, error) {
 	if center.X.Cmp(through.X) == 0 && center.Y.Cmp(through.Y) == 0 {
 		return nil, errors.New("el centro y el punto deben ser distintos: el radio sería 0")
 	}
+	return circleCenterPointSteps(center, through), nil
+}
 
+func circleCenterPointSteps(center, through ratPoint) []string {
 	dx := ratSub(through.X, center.X)
 	dy := ratSub(through.Y, center.Y)
 	dx2 := ratMul(dx, dx)
 	dy2 := ratMul(dy, dy)
 	r2 := ratAdd(dx2, dy2)
-
-	steps := []string{
-		"Centro: " + circlePointLabel(center),
-		"Punto: " + circlePointLabel(through),
-		"Diferencias: Δx = " + circleDifference(through.X, center.X, dx) +
-			", Δy = " + circleDifference(through.Y, center.Y, dy),
-		"Radio al cuadrado: r^2 = " + circleSquare(dx) + " + " + circleSquare(dy) +
+	return []string{
+		"Centro: " + formatPointLabel(center),
+		"Punto: " + formatPointLabel(through),
+		"Diferencias: Δx = " + formatCoordinateDifference(through.X, center.X, dx) +
+			", Δy = " + formatCoordinateDifference(through.Y, center.Y, dy),
+		"Radio al cuadrado: r^2 = " + formatSquaredFactor(dx) + " + " + formatSquaredFactor(dy) +
 			" = " + ratString(dx2) + " + " + ratString(dy2) + " = " + ratString(r2),
-		"Radio: " + circleRadiusLine(r2),
+		"Radio: " + formatSqrtValueLine("r", r2),
 		"Forma estándar: " + circleStandardForm(center, r2),
 		"Forma general: " + circleGeneralForm(center, r2),
 	}
-	return steps, nil
+}
+
+func circleDiameterFlag(command string) bool {
+	for tok := range strings.FieldsSeq(normalizeOp(command)) {
+		if tok == "-diametro" || tok == "--diametro" {
+			return true
+		}
+	}
+	return false
+}
+
+func evalCircunferenciaDiametro(req Request) ([]string, error) {
+	a, b, err := twoPointsFromRequest(req, "circunferencia -diametro", "extremos del diámetro")
+	if err != nil {
+		return nil, err
+	}
+	if a.X.Cmp(b.X) == 0 && a.Y.Cmp(b.Y) == 0 {
+		return nil, errors.New("los extremos del diámetro deben ser distintos: el radio sería 0")
+	}
+	center := midpoint(a, b)
+	dx := ratSub(b.X, a.X)
+	dy := ratSub(b.Y, a.Y)
+	dx2 := ratMul(dx, dx)
+	dy2 := ratMul(dy, dy)
+	d2 := ratAdd(dx2, dy2)
+	r2, _ := ratQuo(d2, ratFromInt64(4))
+	return []string{
+		"Extremos del diámetro:",
+		"Punto A: " + formatPointLabel(a),
+		"Punto B: " + formatPointLabel(b),
+		"Centro (punto medio): " + formatPointLabel(center),
+		"Diferencias: Δx = " + formatCoordinateDifference(b.X, a.X, dx) +
+			", Δy = " + formatCoordinateDifference(b.Y, a.Y, dy),
+		"Diámetro al cuadrado: d^2 = " + formatSquaredFactor(dx) + " + " + formatSquaredFactor(dy) +
+			" = " + ratString(dx2) + " + " + ratString(dy2) + " = " + ratString(d2),
+		"Diámetro: " + formatSqrtValueLine("d", d2),
+		"Radio: " + formatSqrtValueLine("r", r2),
+		"Forma estándar: " + circleStandardForm(center, r2),
+		"Forma general: " + circleGeneralForm(center, r2),
+	}, nil
 }
 
 func circlePoints(req Request) (ratPoint, ratPoint, error) {
 	if len(req.Aux) == 0 {
-		pts, err := circleDeclPoints(req.Target)
+		pts, err := pointListFromDecl(req.Target)
 		if err != nil {
 			return ratPoint{}, ratPoint{}, err
 		}
@@ -65,69 +107,15 @@ func circlePoints(req Request) (ratPoint, ratPoint, error) {
 			"circunferencia necesita un objeto con dos puntos o dos objetos con un punto: /circunferencia t1 o /circunferencia t1 t2",
 		)
 	}
-	center, err := circleSinglePoint(req.Target)
+	center, err := singlePointFromDecl(req.Target)
 	if err != nil {
 		return ratPoint{}, ratPoint{}, err
 	}
-	through, err := circleSinglePoint(req.Aux[0])
+	through, err := singlePointFromDecl(req.Aux[0])
 	if err != nil {
 		return ratPoint{}, ratPoint{}, err
 	}
 	return center, through, nil
-}
-
-func circleDeclPoints(d Decl) ([]ratPoint, error) {
-	if d.Tipo != DeclPuntos {
-		return nil, fmt.Errorf("%s no es un conjunto de puntos: usa /puntos", d.Nombre)
-	}
-	return ratPointsFromDecl(d)
-}
-
-func circleSinglePoint(d Decl) (ratPoint, error) {
-	pts, err := circleDeclPoints(d)
-	if err != nil {
-		return ratPoint{}, err
-	}
-	if len(pts) != 1 {
-		return ratPoint{}, fmt.Errorf("%s debe contener un único punto", d.Nombre)
-	}
-	return pts[0], nil
-}
-
-func circlePointLabel(p ratPoint) string {
-	return "(" + ratString(p.X) + ", " + ratString(p.Y) + ")"
-}
-
-func circleDifference(value, center, diff *big.Rat) string {
-	centerText := ratString(center)
-	if center.Sign() < 0 {
-		centerText = "(" + centerText + ")"
-	}
-	return ratString(value) + " - " + centerText + " = " + ratString(diff)
-}
-
-func circleSquare(r *big.Rat) string {
-	if r.Sign() < 0 {
-		return "(" + ratString(r) + ")^2"
-	}
-	return ratString(r) + "^2"
-}
-
-func circleRadiusLine(r2 *big.Rat) string {
-	if root, ok := ratSqrtExact(r2); ok {
-		return "r = " + ratString(root)
-	}
-	exact := circleRadiusExact(r2)
-	return "r = sqrt(" + ratString(r2) + ") = " + exact + " ≈ " + circleApprox(r2)
-}
-
-func circleRadiusExact(r2 *big.Rat) string {
-	return formatRadicalExpr(Call{Name: fnSqrt, Arg: Num{Text: ratString(r2)}})
-}
-
-func circleApprox(r2 *big.Rat) string {
-	f, _ := r2.Float64()
-	return strconv.FormatFloat(math.Sqrt(f), 'g', 6, 64)
 }
 
 func circleStandardForm(center ratPoint, r2 *big.Rat) string {

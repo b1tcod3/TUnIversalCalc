@@ -29,8 +29,8 @@ Calculadora TUI (interfaz de texto) en **Go** con **Bubble Tea**, construida con
 - **Inecuaciones con `/inecuacion` + `/resolver`**: declara una inecuación y resuélvela con el mismo `/resolver`. Incluye tablas de signos, intervalos abiertos/cerrados, uniones, intersecciones de cadenas y exclusión de denominadores. Ejemplos: `x(x-1)(x+2)>0 → (-2,0) ∪ (1,∞)`; `x^2<2x+8 → (-2,4)`; `(2x-5)/(x+1)<=1 → (-1,6]`.
 - **Álgebra exacta acotada**: `/potencia` y `/radical` simplifican productos, cocientes, potencias y raíces con fracciones exactas (`math/big.Rat`), sin pérdida de precisión. Soportan variables de varias letras y raíces n-ésimas con `raiz(n, expr)` o `x^(1/n)`. Ejemplos: `(3a^3b^3)(4ab^2)^2 → 48·a⁵·b⁷`, `sqrt(200)-sqrt(32) → 6·√2`, `raiz(3,16) → 2·∛2`, `((3x^(3/2)y^3)/(x^2y^(-1/2)))^-2 → x/(9y^7)`.
 - **Racionalización con `/radicalizar`**: multiplica por el conjugado cuando el numerador o el denominador es un binomio con raíces cuadradas, simplifica el resultado y cancela factores comunes. Ejemplos: `sqrt(10)/(sqrt(5)-2) → 5·√2 + 2·√10`, `(sqrt(4+h)-2)/h → 1/(√(4 + h) + 2)`.
-- **Rectas exactas con `/recta`**: declara una recta por dos puntos, por un punto y una pendiente, o por su ecuación general. `/ecuacionrecta` muestra pendiente, ordenada al origen, cortes con los ejes, forma punto-pendiente, pendiente-ordenada y forma general con fracciones exactas. `/paralela`, `/perpendicular`, `/distancia` e `/interseccion` cubren los ejercicios habituales de la ecuación de la recta.
-- **Circunferencias con `/circunferencia`**: calcula la ecuación exacta a partir del centro y un punto de paso. `/puntos (-1,4) (3,-2)` + `/circunferencia t1` muestra el radio simplificado, la forma estándar y la forma general; también acepta dos objetos con un único punto cada uno (`/circunferencia t1 t2`).
+- **Rectas exactas con `/recta`**: declara una recta por dos puntos, por un punto y una pendiente, o por su ecuación general. `/ecuacionrecta` muestra pendiente, ordenada al origen, cortes con los ejes, forma punto-pendiente, pendiente-ordenada y forma general con fracciones exactas. `/paralela`, `/perpendicular`, `/distancia` e `/interseccion` cubren los ejercicios habituales de la ecuación de la recta. `/puntomedio` calcula el punto medio, `/mediatriz` la mediatriz (bisectriz perpendicular) y `/distancia` también admite la distancia entre dos puntos.
+- **Circunferencias con `/circunferencia`**: calcula la ecuación exacta a partir del centro y un punto de paso. `/puntos (-1,4) (3,-2)` + `/circunferencia t1` muestra el radio simplificado, la forma estándar y la forma general; también acepta dos objetos con un único punto cada uno (`/circunferencia t1 t2`). Con `-diametro` toma los extremos del diámetro (`/circunferencia -diametro t1`).
 - **Comando `/limpiar` y atajo `Ctrl+L`**: borran objetos, historial, salida, inputs y undo/redo de la sesión actual. Funcionan desde cualquier panel y piden confirmación `s/N`; al confirmar, la sesión se guarda vacía y se conserva su nombre.
 - **Desarrollo de productos notables**: `/desarrollar` expande productos y potencias enteras de sumas y muestra la fórmula reconocida: cuadrado/cubo de un binomio, suma por diferencia, producto de binomios, cuadrado de un trinomio y binomio de Newton.
 - **Sesiones persistentes con autosave**: el trabajo se guarda cada 30 segundos y al salir en `$XDG_DATA_HOME/tuniversalcalc/sessions` (o `~/.local/share/...`). Se puede abrir una sesión concreta por nombre o cambiar entre sesiones con `Ctrl+O`; el selector permite renombrar (`Ctrl+R`), duplicar (`Ctrl+U`) y borrar (`Ctrl+D`).
@@ -300,7 +300,7 @@ El orden de los factores puede variar; el producto es equivalente.
 La cancelación se apoya en los patrones de factorización soportados; un factor
 común que no encaje en ellos puede quedar sin cancelar.
 
-El motor exacto no usa `float64`: los coeficientes y exponentes son fracciones de `math/big.Rat`. No soporta funciones trascendentes (`sin`, `cos`, `ln`), constantes irracionales (`pi`, `inf`) ni números complejos. `/potencia`, `/radical` y `/desarrollar` no admiten división por polinomios que no sean monomios; `/radicalizar` admite fracciones con binomios de raíces cuadradas y `/factorizar` trata expresiones racionales con exponentes enteros. `/factorizar -cuadrado` requiere una cuadrática univariada con coeficientes racionales. `/resolver` cubre lineales, cuadráticas, bicuadradas, racionales, valor absoluto y radicales con factor común; no resuelve ecuaciones radicales arbitrarias ni polinomios de grado superior no factorizables. Las inecuaciones usan extremos racionales exactos; las que producen raíces irracionales no están soportadas todavía. `/circunferencia` parte del centro y un punto de paso; todavía no obtiene centro y radio a partir de una ecuación general. Para simplificar raíces pares se asume que las variables son positivas (`sqrt(x^2) = x`).
+El motor exacto no usa `float64`: los coeficientes y exponentes son fracciones de `math/big.Rat`. No soporta funciones trascendentes (`sin`, `cos`, `ln`), constantes irracionales (`pi`, `inf`) ni números complejos. `/potencia`, `/radical` y `/desarrollar` no admiten división por polinomios que no sean monomios; `/radicalizar` admite fracciones con binomios de raíces cuadradas y `/factorizar` trata expresiones racionales con exponentes enteros. `/factorizar -cuadrado` requiere una cuadrática univariada con coeficientes racionales. `/resolver` cubre lineales, cuadráticas, bicuadradas, racionales, valor absoluto y radicales con factor común; no resuelve ecuaciones radicales arbitrarias ni polinomios de grado superior no factorizables. Las inecuaciones usan extremos racionales exactos; las que producen raíces irracionales no están soportadas todavía. `/circunferencia` parte del centro y un punto de paso o de los extremos del diámetro (`-diametro`); todavía no obtiene centro y radio a partir de una ecuación general. Para simplificar raíces pares se asume que las variables son positivas (`sqrt(x^2) = x`).
 
 Las variables pueden tener una letra (`x`) o tres o más letras (`alpha`, `beta`, `tasa`). Por compatibilidad con la notación algebraica, dos letras seguidas siguen siendo un producto implícito: `ab = a*b`. Para multiplicar nombres largos usa `*` o un espacio (`alpha*beta`); antes de un paréntesis escribe `alpha*(beta+1)`. `raiz(expr)` es la raíz cuadrada y `raiz(n, expr)` la raíz n-ésima.
 
@@ -342,6 +342,25 @@ Para paralelas, perpendiculares y distancias se declara el punto auxiliar con un
 /distancia r1 t1
 ```
 
+`/distancia` también calcula la distancia entre dos puntos, mientras que `/puntomedio` y `/mediatriz` trabajan con dos puntos:
+
+```text
+/puntos (-7,4) (5,-12)
+/distancia t1
+→ Distancia exacta: 20
+
+/puntomedio t1
+→ Punto medio: (-1, -4)
+
+/mediatriz t1
+→ Pendiente de AB: m = -4/3
+→ Pendiente perpendicular: m = 3/4
+→ Pendiente-ordenada: y = 3/4*x - 13/4
+→ Forma general: 3*x - 4*y - 13 = 0
+```
+
+Las tres operaciones aceptan también dos objetos `/puntos` con un único punto cada uno (`/puntomedio t1 t2`, `/mediatriz t1 t2`, `/distancia t1 t2`). Si el objeto de `/distancia t1 t2` ya contiene 2 o más puntos, se conserva la distancia de un punto a la recta definida por ellos.
+
 Y para la intersección se declaran dos rectas:
 
 ```text
@@ -377,6 +396,20 @@ También puede recibir dos objetos con un único punto cada uno. Esta forma evit
 → Forma general: x^2 + y^2 - 25 = 0
 ```
 
+Con `-diametro`, los dos puntos son los extremos del diámetro. El centro es su punto medio y el radio es la mitad de la distancia entre ambos; el comportamiento sin la bandera (centro + punto de paso) no cambia:
+
+```text
+/puntos (-7,4) (5,-12)
+/circunferencia -diametro t1
+→ Centro (punto medio): (-1, -4)
+→ Diámetro: d = 20
+→ Radio: r = 10
+→ Forma estándar: (x + 1)^2 + (y + 4)^2 = 100
+→ Forma general: x^2 + y^2 + 2x + 8y - 83 = 0
+```
+
+La bandera también se acepta al final (`/circunferencia t1 -diametro`) y con dos objetos de un único punto (`/circunferencia -diametro t1 t2`).
+
 El radio se simplifica con radicales exactos y se muestra una aproximación decimal cuando es irracional. La forma general usa coeficientes enteros.
 
 ### Limpiar el espacio de trabajo
@@ -400,14 +433,14 @@ Al confirmar se conserva el nombre de la sesión y se guarda vacía inmediatamen
 - `/ecuacion` — `/ecuacion ?` — ecuación con un `=` (ej. `2x+2=0`)
 - `/expresion` — `/expresion ?` — expresión sin `=`
 - `/funcion` — `/funcion ?` — función sin `=`
-- `/puntos` — `/puntos ?` — puntos para interpolar, un único punto para operaciones de rectas o dos puntos para una circunferencia (ej. `/puntos (1,2) (3,4) (5,6)`, `/puntos (5,6)` o `/puntos (-1,4) (3,-2)`). Acepta fracciones: `(1/2,3/4)`.
+- `/puntos` — `/puntos ?` — puntos para interpolar, un único punto para operaciones de rectas o dos puntos para circunferencias, distancias, punto medio y mediatriz (ej. `/puntos (1,2) (3,4) (5,6)`, `/puntos (5,6)` o `/puntos (-1,4) (3,-2)`). Acepta fracciones: `(1/2,3/4)`.
 - `/recta` — `/recta ?` — recta exacta por dos puntos (`(1,2) (3,4)`), por punto y pendiente (`(1,2) -m -3`) o por ecuación general (`2x+3y-6=0`)
 
 **Panel 2 — operación** (el objeto se puede omitir: se usa el último declarado):
 
 - `/lagrange` — `/lagrange ?` — polinomio interpolador por el método de Lagrange (bases `L_i(x)` + suma ponderada)
 - `/newton` — `/newton ?` — polinomio interpolador por diferencias divididas (tabla completa + forma de Newton)
-- `/circunferencia` — `/circunferencia ?` — ecuación exacta de una circunferencia desde centro y punto de paso (`/circunferencia t1` o `/circunferencia t1 t2`)
+- `/circunferencia` — `/circunferencia ?` — ecuación exacta de una circunferencia desde centro y punto de paso (`/circunferencia t1` o `/circunferencia t1 t2`) o desde los extremos del diámetro (`/circunferencia -diametro t1`)
 - `/factorizar` — `/factorizar ?` — factorización de enteros (`/factorizar 120`), polinomios o expresiones racionales (`/factorizar p1`), con factorización del numerador y del denominador y cancelación de factores comunes
 - `/factorizar -cuadrado` — completa el cuadrado de una cuadrática univariada y muestra el vértice
 - `/resolver` — `/resolver ?` — resolución exacta de ecuaciones e inecuaciones declaradas (ecuaciones lineales/cuadráticas/bicuadradas/racionales/valor absoluto/radicales y despejes lineales; inecuaciones con intervalos y tablas de signos)
@@ -418,7 +451,9 @@ Al confirmar se conserva el nombre de la sesión y se guarda vacía inmediatamen
 - `/ecuacionrecta` — `/ecuacionrecta ?` — pendiente, ordenada al origen, cortes con los ejes y formas de una recta o de puntos colineales
 - `/paralela` — `/paralela ? ?` — recta paralela a una recta por un punto
 - `/perpendicular` — `/perpendicular ? ?` — recta perpendicular a una recta por un punto
-- `/distancia` — `/distancia ? ?` — distancia exacta de un punto a una recta
+- `/distancia` — `/distancia ? ?` — distancia exacta entre dos puntos (`/distancia t1` o `/distancia t1 t2`) o de un punto a una recta (`/distancia r1 t1`)
+- `/puntomedio` — `/puntomedio ?` — punto medio exacto de dos puntos (`/puntomedio t1` o `/puntomedio t1 t2`)
+- `/mediatriz` — `/mediatriz ?` — mediatriz (bisectriz perpendicular) de dos puntos (`/mediatriz t1` o `/mediatriz t1 t2`)
 - `/interseccion` — `/interseccion ? ?` — intersección de dos rectas, incluidas paralelas y coincidentes
 - `/limpiar` — `/limpiar` — comando global: borra objetos, historial, salida, inputs y undo/redo de la sesión actual (confirmación `s/N`)
 

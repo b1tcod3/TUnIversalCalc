@@ -20,7 +20,9 @@ func isLineCommand(input string) bool {
 		strings.HasPrefix(toks[0], "paralela"),
 		strings.HasPrefix(toks[0], "perpendicular"),
 		strings.HasPrefix(toks[0], "distancia"),
-		strings.HasPrefix(toks[0], "interseccion"):
+		strings.HasPrefix(toks[0], "interseccion"),
+		strings.HasPrefix(toks[0], "puntomedio"),
+		strings.HasPrefix(toks[0], "mediatriz"):
 		return true
 	}
 	return false
@@ -97,11 +99,29 @@ func lineCommandNames(toks []string) (target string, aux []string, err error) {
 		default:
 			return "", nil, errors.New("usa /ecuacionrecta o /ecuacionrecta r1")
 		}
-	case strings.HasPrefix(word, "paralela"), strings.HasPrefix(word, "perpendicular"), strings.HasPrefix(word, "distancia"):
+	case strings.HasPrefix(word, "paralela"), strings.HasPrefix(word, "perpendicular"):
 		if len(toks) != 3 {
 			return "", nil, fmt.Errorf("usa /%s r1 t2 (recta y punto)", word)
 		}
 		return toks[1], []string{toks[2]}, nil
+	case strings.HasPrefix(word, "distancia"):
+		switch len(toks) {
+		case 2:
+			return toks[1], nil, nil
+		case 3:
+			return toks[1], []string{toks[2]}, nil
+		default:
+			return "", nil, errors.New("usa /distancia t1 (dos puntos), /distancia r1 t1 (recta y punto) o /distancia t1 t2 (dos puntos)")
+		}
+	case strings.HasPrefix(word, "puntomedio"), strings.HasPrefix(word, "mediatriz"):
+		switch len(toks) {
+		case 2:
+			return toks[1], nil, nil
+		case 3:
+			return toks[1], []string{toks[2]}, nil
+		default:
+			return "", nil, fmt.Errorf("usa /%s t1 (dos puntos) o /%s t1 t2 (dos puntos)", word, word)
+		}
 	case strings.HasPrefix(word, "interseccion"):
 		if len(toks) != 3 {
 			return "", nil, errors.New("usa /interseccion r1 r2")
@@ -117,6 +137,12 @@ func (m *Model) buildLineRequest(word, targetName string, auxNames []string, com
 	if err != nil {
 		return engine.Request{}, err
 	}
+	switch {
+	case strings.HasPrefix(word, "puntomedio"), strings.HasPrefix(word, "mediatriz"):
+		return m.buildTwoPointRequest(targetName, target, auxNames, command)
+	case strings.HasPrefix(word, "distancia"):
+		return m.buildDistanciaRequest(targetName, target, auxNames, command)
+	}
 	if !isLineLike(target) {
 		return engine.Request{}, fmt.Errorf("%s no es una recta ni un conjunto de puntos", targetName)
 	}
@@ -131,6 +157,69 @@ func (m *Model) buildLineRequest(word, targetName string, auxNames []string, com
 		}
 		req.Aux = append(req.Aux, aux)
 	}
+	return req, nil
+}
+
+func (m *Model) buildTwoPointRequest(targetName string, target engine.Decl, auxNames []string, command string) (engine.Request, error) {
+	if target.Tipo != engine.DeclPuntos {
+		return engine.Request{}, fmt.Errorf("%s no es un conjunto de puntos: usa /puntos", targetName)
+	}
+	req := engine.Request{Target: target, Command: command}
+	if len(auxNames) == 0 {
+		if len(target.Points) != 2 {
+			return engine.Request{}, fmt.Errorf(
+				"%s debe contener exactamente dos puntos: /puntos (x1,y1) (x2,y2)",
+				targetName,
+			)
+		}
+		return req, nil
+	}
+	if len(target.Points) != 1 {
+		return engine.Request{}, fmt.Errorf("%s debe contener un único punto: es el primer punto", targetName)
+	}
+	aux, err := m.lineObject(auxNames[0])
+	if err != nil {
+		return engine.Request{}, err
+	}
+	if aux.Tipo != engine.DeclPuntos || len(aux.Points) != 1 {
+		return engine.Request{}, fmt.Errorf("%s debe contener un único punto: es el segundo punto", auxNames[0])
+	}
+	req.Aux = append(req.Aux, aux)
+	return req, nil
+}
+
+func (m *Model) buildDistanciaRequest(targetName string, target engine.Decl, auxNames []string, command string) (engine.Request, error) {
+	req := engine.Request{Target: target, Command: command}
+	if len(auxNames) == 0 {
+		if target.Tipo != engine.DeclPuntos || len(target.Points) != 2 {
+			return engine.Request{}, errors.New(
+				"distancia necesita dos puntos (/distancia t1) o una recta y un punto (/distancia r1 t1)",
+			)
+		}
+		return req, nil
+	}
+	if target.Tipo == engine.DeclPuntos && len(target.Points) == 1 {
+		aux, err := m.lineObject(auxNames[0])
+		if err != nil {
+			return engine.Request{}, err
+		}
+		if aux.Tipo != engine.DeclPuntos || len(aux.Points) != 1 {
+			return engine.Request{}, fmt.Errorf("%s debe contener un único punto para la distancia entre dos puntos", auxNames[0])
+		}
+		req.Aux = append(req.Aux, aux)
+		return req, nil
+	}
+	if !isLineLike(target) {
+		return engine.Request{}, fmt.Errorf("%s no es una recta ni un conjunto de puntos", targetName)
+	}
+	aux, err := m.lineObject(auxNames[0])
+	if err != nil {
+		return engine.Request{}, err
+	}
+	if err := validateLineAux("distancia", aux); err != nil {
+		return engine.Request{}, fmt.Errorf("%s: %w", auxNames[0], err)
+	}
+	req.Aux = append(req.Aux, aux)
 	return req, nil
 }
 

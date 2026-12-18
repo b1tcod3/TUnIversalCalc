@@ -595,7 +595,9 @@ func isLineCommandWord(word string) bool {
 		strings.HasPrefix(word, "paralela"),
 		strings.HasPrefix(word, "perpendicular"),
 		strings.HasPrefix(word, "distancia"),
-		strings.HasPrefix(word, "interseccion"):
+		strings.HasPrefix(word, "interseccion"),
+		strings.HasPrefix(word, "puntomedio"),
+		strings.HasPrefix(word, "mediatriz"):
 		return true
 	}
 	return false
@@ -617,6 +619,10 @@ func evalLineCommand(req Request, word string) ([]string, error) {
 		return evalDistancia(req)
 	case strings.HasPrefix(word, "interseccion"):
 		return evalInterseccion(req)
+	case strings.HasPrefix(word, "puntomedio"):
+		return evalPuntoMedio(req)
+	case strings.HasPrefix(word, "mediatriz"):
+		return evalMediatriz(req)
 	}
 	return nil, fmt.Errorf("operación de recta no reconocida: %q", word)
 }
@@ -670,12 +676,38 @@ func evalPerpendicular(req Request) ([]string, error) {
 }
 
 func evalDistancia(req Request) ([]string, error) {
+	if len(req.Aux) == 0 {
+		if req.Target.Tipo != DeclPuntos {
+			return nil, errors.New("distancia necesita dos puntos (/distancia t1) o una recta y un punto (/distancia r1 t1)")
+		}
+		pts, err := ratPointsFromDecl(req.Target)
+		if err != nil {
+			return nil, err
+		}
+		if len(pts) != 2 {
+			return nil, errors.New("distancia entre dos puntos necesita exactamente 2 puntos: usa /puntos (x1,y1) (x2,y2)")
+		}
+		return evalDistanciaPuntos(pts[0], pts[1]), nil
+	}
+	if len(req.Aux) != 1 {
+		return nil, errors.New("distancia necesita dos puntos (/distancia t1 o /distancia t1 t2) o una recta y un punto (/distancia r1 t1)")
+	}
+	if req.Target.Tipo == DeclPuntos {
+		pts, err := ratPointsFromDecl(req.Target)
+		if err != nil {
+			return nil, err
+		}
+		if len(pts) == 1 {
+			p2, err := ratPointFromDecl(req.Aux[0])
+			if err != nil {
+				return nil, err
+			}
+			return evalDistanciaPuntos(pts[0], p2), nil
+		}
+	}
 	l, err := lineFromDecl(req.Target)
 	if err != nil {
 		return nil, err
-	}
-	if len(req.Aux) != 1 {
-		return nil, errors.New("distancia necesita una recta y un punto: /distancia r1 t2")
 	}
 	p, err := ratPointFromDecl(req.Aux[0])
 	if err != nil {

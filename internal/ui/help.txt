@@ -37,11 +37,13 @@ Panel 2 — operaciones
   /potencia [objeto]   Simplificación exacta de potencias
   /radical  [objeto]   Simplificación exacta de radicales
   /radicalizar [objeto] Racionaliza fracciones con raíces
-  /circunferencia t1   Ecuación desde centro y punto de paso
+  /circunferencia t1   Ecuación desde centro y punto (o -diametro)
   /ecuacionrecta [recta|puntos]  Pendiente, formas y cortes
   /paralela r1 t1      Recta paralela por un punto
   /perpendicular r1 t1 Recta perpendicular por un punto
-  /distancia r1 t1     Distancia de un punto a una recta
+  /distancia r1 t1     Distancia entre puntos o de un punto a una recta
+  /puntomedio t1       Punto medio de dos puntos
+  /mediatriz t1        Mediatriz (bisectriz perpendicular) de dos puntos
   /interseccion r1 r2  Intersección de dos rectas
   /limpiar             Borra objetos, historial, salida e inputs
 
@@ -99,6 +101,19 @@ los ejes, forma punto-pendiente, pendiente-ordenada y forma general.
   /distancia r1 t1
 /interseccion recibe dos rectas:
   /interseccion r1 r2
+/puntomedio y /mediatriz reciben dos puntos: un /puntos con dos puntos
+o dos /puntos con un único punto cada uno:
+  /puntomedio t1
+  /mediatriz t1
+  /puntomedio t1 t2
+  /mediatriz t1 t2
+/distancia mantiene la distancia de un punto a una recta y añade la
+distancia entre dos puntos:
+  /distancia r1 t1     (recta y punto)
+  /distancia t1        (t1 con dos puntos)
+  /distancia t1 t2     (dos puntos únicos)
+Si t1 tiene 2+ puntos y se pasa un punto auxiliar, se conserva la
+distancia punto-recta (t1 define la recta).
 Los resultados usan fracciones exactas. Si la distancia es
 irracional se muestra como radical y con una aproximación.
 
@@ -113,6 +128,13 @@ recomendada si el centro y el punto comparten la coordenada x:
   /puntos (-1,4)     (t1: centro)
   /puntos (3,-2)     (t2: punto de paso)
   /circunferencia t1 t2
+Con -diametro, los dos puntos son los extremos del diámetro; el centro
+es el punto medio y el radio es la mitad de la distancia:
+  /puntos (-7,4) (5,-12)
+  /circunferencia -diametro t1
+  /circunferencia -diametro t1 t2
+La bandera -diametro también se acepta al final del comando. Sin la
+bandera, el comportamiento centro + punto de paso no cambia.
 La salida incluye la distancia al cuadrado, el radio exacto simplificado
 y una aproximación decimal cuando el radio es irracional.
 

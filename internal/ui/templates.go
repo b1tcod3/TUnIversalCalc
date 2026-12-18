@@ -13,18 +13,20 @@ type Template struct {
 // Registro de plantillas de OPERACIÓN (panel 2). Los objetos no hacen
 // falta citarlos: si se omite el nombre, se opera sobre el último.
 var opsRegistry = []Template{
-	{Trigger: "circunferencia", InsertText: "/circunferencia ?", Desc: "Ecuación de la circunferencia desde centro y punto"},
+	{Trigger: "circunferencia", InsertText: "/circunferencia ?", Desc: "Circunferencia desde centro y punto o desde el diámetro (-diametro)"},
 	{Trigger: "desarrollar", InsertText: "/desarrollar ?", Desc: "Desarrollo de productos notables"},
-	{Trigger: "distancia", InsertText: "/distancia ? ?", Desc: "Distancia de un punto a una recta"},
+	{Trigger: "distancia", InsertText: "/distancia ? ?", Desc: "Distancia entre puntos o de un punto a una recta"},
 	{Trigger: "ecuacionrecta", InsertText: "/ecuacionrecta ?", Desc: "Formas y características de una recta"},
 	{Trigger: "factorizar", InsertText: "/factorizar ?", Desc: "Factorización de enteros, polinomios o fracciones"},
 	{Trigger: "interseccion", InsertText: "/interseccion ? ?", Desc: "Intersección de dos rectas"},
 	{Trigger: "lagrange", InsertText: "/lagrange ?", Desc: "Interpolación de Lagrange"},
 	{Trigger: "limpiar", InsertText: "/limpiar", Desc: "Borra todo el espacio de trabajo (pide confirmación)"},
+	{Trigger: "mediatriz", InsertText: "/mediatriz ?", Desc: "Mediatriz (bisectriz perpendicular) de dos puntos"},
 	{Trigger: "newton", InsertText: "/newton ?", Desc: "Interpolación de Newton (diferencias divididas)"},
 	{Trigger: "paralela", InsertText: "/paralela ? ?", Desc: "Recta paralela por un punto"},
 	{Trigger: "perpendicular", InsertText: "/perpendicular ? ?", Desc: "Recta perpendicular por un punto"},
 	{Trigger: "potencia", InsertText: "/potencia ?", Desc: "Simplificación exacta de potencias"},
+	{Trigger: "puntomedio", InsertText: "/puntomedio ?", Desc: "Punto medio de dos puntos"},
 	{Trigger: "radical", InsertText: "/radical ?", Desc: "Simplificación exacta de radicales"},
 	{Trigger: "radicalizar", InsertText: "/radicalizar ?", Desc: "Racionalización de fracciones con raíces"},
 	{Trigger: "resolver", InsertText: "/resolver ?", Desc: "Resolución exacta de ecuaciones"},
