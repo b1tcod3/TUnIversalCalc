@@ -318,10 +318,10 @@ func TestTrigErrores(t *testing.T) {
 			want:    "múltiplo racional de pi",
 		},
 		{
-			name:    "variable en angulo",
+			name:    "variable en angulo sin datos",
 			decl:    mustTrigDecl(t, "sin(x)"),
 			command: "/trig",
-			want:    "solo se admiten",
+			want:    "falta el dato para x",
 		},
 		{
 			name:    "expresion mixta en angulo",

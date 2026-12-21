@@ -608,17 +608,42 @@ func (m *Model) defaultTargetName() (string, error) {
 	return m.lastObj, nil
 }
 
-// commandTokens separa el comando y sus argumentos. En /factorizar,
-// /convertir y /trig se descartan las banderas para que no se confundan con
-// nombres de objetos.
+// commandTokens separa el comando y sus argumentos. En /factorizar y
+// /convertir se descartan las banderas; en /trig también se descartan los
+// valores de sus banderas (-x sin=1/3, -cuadrante I, etc.).
 func commandTokens(command string) []string {
 	toks := splitCommandTokens(normalizeCommandArgs(command))
-	if len(toks) == 0 || (!isFactorCommand(toks[0]) && !isConvertCommand(toks[0]) && !isTrigCommand(toks[0])) {
+	if len(toks) == 0 {
+		return toks
+	}
+	if isTrigCommand(toks[0]) {
+		return trigCommandTokens(toks)
+	}
+	if !isFactorCommand(toks[0]) && !isConvertCommand(toks[0]) {
 		return toks
 	}
 	out := []string{toks[0]}
 	for _, tok := range toks[1:] {
 		if strings.HasPrefix(tok, "-") {
+			continue
+		}
+		out = append(out, tok)
+	}
+	return out
+}
+
+func trigCommandTokens(toks []string) []string {
+	out := []string{toks[0]}
+	for i := 1; i < len(toks); i++ {
+		tok := toks[i]
+		switch strings.ToLower(tok) {
+		case "-grados", "--grados", "-radianes", "--radianes":
+			continue
+		}
+		if strings.HasPrefix(tok, "-") {
+			if i+1 < len(toks) {
+				i++
+			}
 			continue
 		}
 		out = append(out, tok)

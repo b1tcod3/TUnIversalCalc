@@ -9,10 +9,17 @@ import (
 	"tuniversalcalc/internal/render"
 )
 
-// evalTrig calcula el valor exacto de una llamada trigonométrica. El
-// ángulo se interpreta en radianes salvo que se indique -grados.
-func evalTrig(decl Decl, op string) ([]string, error) {
-	degrees, err := parseTrigFlags(op)
+// isTrigCommandWord reconoce la operación /trig.
+func isTrigCommandWord(word string) bool {
+	return strings.HasPrefix(word, "trig")
+}
+
+// evalTrig calcula valores exactos trigonométricos. En ángulos constantes
+// interpreta el ángulo en radianes salvo -grados; con datos simbólicos
+// (-x sin=..., -y cos=..., -cuadrante ...) evalúa identidades de suma, resta
+// o ángulo doble.
+func evalTrig(decl Decl, command string) ([]string, error) {
+	opts, err := parseTrigOptions(command)
 	if err != nil {
 		return nil, err
 	}
@@ -20,35 +27,22 @@ func evalTrig(decl Decl, op string) ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	return trigExprSteps(e, degrees)
-}
-
-func parseTrigFlags(op string) (bool, error) {
-	fields := strings.Fields(op)
-	if len(fields) == 0 {
-		return false, errors.New("comando trig vacío")
+	call, ok := e.(Call)
+	if !ok {
+		return nil, errors.New("trig necesita una única llamada trigonométrica: sin(...), cos(...), tan(...), sec(...), csc(...) o cot(...)")
 	}
-	degrees, radians := false, false
-	for i := 1; i < len(fields); i++ {
-		field := strings.ToLower(fields[i])
-		switch field {
-		case flagGrados, flagGradosLong:
-			if radians {
-				return false, errors.New("trig admite una sola unidad: -grados o -radianes")
-			}
-			degrees = true
-		case flagRadianes, flagRadianesLong:
-			if degrees {
-				return false, errors.New("trig admite una sola unidad: -grados o -radianes")
-			}
-			radians = true
-		default:
-			if strings.HasPrefix(field, "-") {
-				return false, fmt.Errorf("bandera no reconocida en /trig: %q", field)
-			}
-		}
+	hasVars := len(varList(call.Arg)) > 0
+	symbolic := len(opts.known) > 0 || hasVars || len(opts.quadrants) > 0 || opts.globalQuadrant != 0
+	if !symbolic {
+		return trigExprSteps(e, opts.degrees)
 	}
-	return degrees, nil
+	if opts.degrees || opts.radians {
+		return nil, errors.New("trig -grados/-radianes solo se usa con ángulos constantes")
+	}
+	if !hasVars {
+		return nil, errors.New("los datos de ángulos (-x, -y, -cuadrante) solo se usan con ángulos simbólicos")
+	}
+	return trigIdentitySteps(call, opts)
 }
 
 func trigExprSteps(e Expr, degreesMode bool) ([]string, error) {

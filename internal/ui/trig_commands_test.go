@@ -170,3 +170,94 @@ func TestTrigCommandErrors(t *testing.T) {
 		t.Fatalf("error de tangente inesperado: %v", res.Err)
 	}
 }
+
+func TestTrigIdentidadCommandFlow(t *testing.T) {
+	m := newFlowModel()
+	m.declInput.SetValue("/expresion sin(x+y)")
+	m.handleEnter()
+
+	all := runTrigCommand(t, &m, "/trig -x sin=1/3 -y sec=5/4 -cuadrante I")
+	for _, want := range []string{
+		"Operación: identidad trigonométrica",
+		"Expresión: sin(x + y)",
+		"Dato x: sin(x) = 1/3, cuadrante I",
+		"Dato y: sec(y) = 5/4, cuadrante I",
+		"Resultado: sin(x + y) = (4 + 6*sqrt(2))/15",
+		"Unicode: sin(x + y) = (4 + 6·√2)/15",
+	} {
+		if !strings.Contains(all, want) {
+			t.Fatalf("/trig identidad: falta %q en:\n%s", want, all)
+		}
+	}
+
+	all = runTrigCommand(t, &m, "/trig p1 -x sin=1/3 -y sec=5/4 -cuadrante I")
+	if !strings.Contains(all, "Resultado: sin(x + y) = (4 + 6*sqrt(2))/15") {
+		t.Fatalf("/trig p1 identidad incorrecto:\n%s", all)
+	}
+
+	all = runTrigCommand(t, &m, "/trig -x sin=1/3 p1 -y sec=5/4 -cuadrante I")
+	if !strings.Contains(all, "Resultado: sin(x + y) = (4 + 6*sqrt(2))/15") {
+		t.Fatalf("/trig con objeto entre banderas incorrecto:\n%s", all)
+	}
+
+	m.switchPanel()
+	m.declInput.SetValue("/expresion sin(x+y)")
+	m.handleEnter()
+	all = runTrigCommand(t, &m, "/trig -x sin=1/3 -y sec=-5/4 -cuadrante x=I -cuadrante y=II")
+	if !strings.Contains(all, "Resultado: sin(x + y) = (-4 + 6*sqrt(2))/15") {
+		t.Fatalf("/trig cuadrantes por variable incorrecto:\n%s", all)
+	}
+}
+
+func TestTrigIdentidadPreview(t *testing.T) {
+	m := newFlowModel()
+	m.declInput.SetValue("/expresion sin(x+y)")
+	m.handleEnter()
+
+	command := "/trig -x sin=1/3 -y sec=5/4 -cuadrante I"
+	m.cmdInput.SetValue(command)
+	m.cmdInput.SetCursor(len([]rune(command)))
+	if cmd := m.schedulePreview(); cmd == nil {
+		t.Fatal("schedulePreview debe devolver un tick")
+	}
+	seq := m.preview.seq
+	cmd := m.handlePreviewTick(previewTickMsg{Seq: seq})
+	if cmd == nil {
+		t.Fatal("el tick debe lanzar la evaluación")
+	}
+	msg, ok := cmd().(previewResultMsg)
+	if !ok || msg.Err != nil {
+		t.Fatalf("resultado de preview inesperado: %+v", msg)
+	}
+	m.applyPreviewResult(msg)
+	if !strings.Contains(m.preview.text, "Unicode: sin(x + y) = (4 + 6·√2)/15") {
+		t.Fatalf("preview = %q", m.preview.text)
+	}
+}
+
+func TestTrigIdentidadCommandErrors(t *testing.T) {
+	m := newFlowModel()
+	m.declInput.SetValue("/expresion sin(x+y)")
+	m.handleEnter()
+
+	cases := []struct {
+		command string
+		want    string
+	}{
+		{"/trig -x sin=1/3 -cuadrante I", "falta el dato para y"},
+		{"/trig -x sin=1/3 -y sec=5/4", "falta el cuadrante para x"},
+		{"/trig -x sin=-1/3 -y sec=5/4 -cuadrante I", "no coincide con el signo"},
+		{"/trig -foo", "bandera no reconocida"},
+	}
+	for _, c := range cases {
+		m.cmdInput.SetValue(c.command)
+		cmd := m.handleEnter()
+		if cmd == nil {
+			t.Fatalf("%s debe producir un resultado de error", c.command)
+		}
+		res := mustResultMsg(t, cmd)
+		if res.Err == nil || !strings.Contains(res.Err.Error(), c.want) {
+			t.Fatalf("%s: error inesperado: %v", c.command, res.Err)
+		}
+	}
+}

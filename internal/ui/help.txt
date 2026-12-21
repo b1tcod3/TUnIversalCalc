@@ -212,6 +212,22 @@ no definidas (tan(pi/2), sec(pi/2), csc(pi), cot(0)) y los ángulos no
 soportados (pi/12, pi/8, 2 rad) dan error. El resultado es exacto con
 fracciones y radicales.
 
+Con datos por variable, /trig deriva seno y coseno usando la identidad
+pitagórica y el cuadrante, y aplica identidades de suma, resta o doble:
+  /expresion sin(x+y)
+  /trig -x sin=1/3 -y sec=5/4 -cuadrante I
+  → Dato x: sin(x) = 1/3, cuadrante I
+  → Dato y: sec(y) = 5/4, cuadrante I
+  → cos(x) = +sqrt(8/9) = 2*sqrt(2)/3
+  → sin(y) = +sqrt(9/25) = 3/5
+  → Resultado: sin(x + y) = (4 + 6*sqrt(2))/15
+  → Unicode: sin(x + y) = (4 + 6·√2)/15
+Los datos admiten sin/sen, cos, tan, sec, csc y cot con valores
+racionales o radicales simples. -cuadrante I aplica a todas las
+variables; -cuadrante x=II -cuadrante y=III las configura por variable.
+Se admiten sin/cos de x+y, x-y y 2x. El resultado usa denominador común
+y se acompaña de aproximación si contiene radicales.
+
 Matemáticas exactas
 -------------------
 El motor exacto de /potencia, /radical y /radicalizar usa fracciones y

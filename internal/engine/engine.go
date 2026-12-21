@@ -7,12 +7,14 @@ import (
 )
 
 const (
-	flagGrados       = "-grados"
-	flagGradosLong   = "--grados"
-	flagRadianes     = "-radianes"
-	flagRadianesLong = "--radianes"
-	flagRadio        = "-radio"
-	flagRadioLong    = "--radio"
+	flagGrados        = "-grados"
+	flagGradosLong    = "--grados"
+	flagRadianes      = "-radianes"
+	flagRadianesLong  = "--radianes"
+	flagRadio         = "-radio"
+	flagRadioLong     = "--radio"
+	flagCuadrante     = "-cuadrante"
+	flagCuadranteLong = "--cuadrante"
 )
 
 // Request es una evaluación del motor. Target es el objeto principal; Aux
@@ -60,6 +62,9 @@ func evalRequestOp(req Request, op string) ([]string, error) {
 	if isArcCommandWord(word) {
 		return evalArco(req)
 	}
+	if isTrigCommandWord(word) {
+		return evalTrig(req.Target, req.Command)
+	}
 	if isCircleCommandWord(word) {
 		return evalCircunferencia(req)
 	}
@@ -103,8 +108,6 @@ func evalOp(decl Decl, op, variable string) ([]string, error) {
 		return evalRadical(decl)
 	case strings.HasPrefix(word, "convertir"):
 		return evalConvertir(decl, op)
-	case strings.HasPrefix(word, "trig"):
-		return evalTrig(decl, op)
 	case strings.HasPrefix(word, "desarrollar"):
 		return evalDesarrollar(decl)
 	default:
