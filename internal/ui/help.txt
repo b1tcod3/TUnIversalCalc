@@ -39,6 +39,7 @@ Panel 2 — operaciones
   /radicalizar [objeto] Racionaliza fracciones con raíces
   /convertir -radianes|-grados [objeto]  Convierte ángulos grados↔radianes
   /arco -radio r [-grados] [objeto]  Longitud de arco (ángulo en radianes o grados)
+  /trig [-grados] [objeto]  Valor exacto trigonométrico (radianes o grados)
   /circunferencia t1   Ecuación desde centro y punto (o -diametro)
   /ecuacionrecta [recta|puntos]  Pendiente, formas y cortes
   /paralela r1 t1      Recta paralela por un punto
@@ -182,6 +183,35 @@ ir antes o después del objeto y el objeto es opcional (último declarado).
 El radio debe ser positivo y el ángulo no negativo. El resultado usa
 las mismas unidades que el radio (no se muestran unidades).
 
+Trigonometría exacta
+--------------------
+/trig opera sobre una /expresion o /funcion que contiene una única
+llamada trigonométrica: sin (o sen), cos, tan, sec, csc o cot.
+  /expresion tan(pi/3)
+  /trig
+  → Resultado: tan(pi/3) = sqrt(3)
+  → Unicode: tan(π/3) = √3
+  /expresion sin(7pi/6)
+  /trig
+  → Cuadrante: III (tangente y cotangente positivos)
+  → Ángulo de referencia: 210° - 180° = 30° = pi/6 rad
+  → Resultado: sin(7*pi/6) = -1/2
+  /expresion sec(5pi/3)
+  /trig
+  → Resultado: sec(5*pi/3) = 2
+Por defecto el ángulo se interpreta en radianes y debe ser un múltiplo
+racional de pi. Con -grados se escribe como número racional sin pi:
+  /expresion tan(60)
+  /trig -grados
+  → Resultado: tan(60°) = sqrt(3)
+Se admiten ángulos múltiplos exactos de 30° o 45° (pi/6 o pi/4),
+incluidos 0°, 90°, 180° y 270°. Los ángulos negativos o mayores que
+360° se reducen y se muestra su ángulo coterminal. Se aceptan --grados
+y --radianes; el objeto es opcional (último declarado). Las funciones
+no definidas (tan(pi/2), sec(pi/2), csc(pi), cot(0)) y los ángulos no
+soportados (pi/12, pi/8, 2 rad) dan error. El resultado es exacto con
+fracciones y radicales.
+
 Matemáticas exactas
 -------------------
 El motor exacto de /potencia, /radical y /radicalizar usa fracciones y
@@ -201,7 +231,8 @@ beta, tasa). Dos letras seguidas siguen siendo un producto: ab = a*b.
 Para multiplicar variables usa * o un espacio: alpha*beta.
 Ante paréntesis, escribe alpha*(beta+1) (sin espacio no se admite
 como multiplicación implícita).
-Funciones: sqrt, sin, cos, abs, raiz. También pi e inf.
+Funciones: sqrt, sin (o sen), cos, tan, sec, csc, cot, abs, raiz.
+También pi e inf. Las funciones trigonométricas se evalúan con /trig.
 Las raíces pares asumen variables positivas: sqrt(x^2) = x.
 
 Paleta de comandos

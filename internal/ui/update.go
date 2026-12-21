@@ -492,7 +492,8 @@ func isObjectOnlyCommand(tok string) bool {
 		strings.HasPrefix(name, "radical") ||
 		strings.HasPrefix(name, "desarrollar") ||
 		strings.HasPrefix(name, "factorizar") ||
-		strings.HasPrefix(name, "convertir")
+		strings.HasPrefix(name, "convertir") ||
+		strings.HasPrefix(name, "trig")
 }
 
 // resolveObjectTarget resuelve /potencia o /potencia p1 sin admitir un
@@ -607,12 +608,12 @@ func (m *Model) defaultTargetName() (string, error) {
 	return m.lastObj, nil
 }
 
-// commandTokens separa el comando y sus argumentos. En /factorizar y
-// /convertir se descartan las banderas para que no se confundan con nombres
-// de objetos.
+// commandTokens separa el comando y sus argumentos. En /factorizar,
+// /convertir y /trig se descartan las banderas para que no se confundan con
+// nombres de objetos.
 func commandTokens(command string) []string {
 	toks := splitCommandTokens(normalizeCommandArgs(command))
-	if len(toks) == 0 || (!isFactorCommand(toks[0]) && !isConvertCommand(toks[0])) {
+	if len(toks) == 0 || (!isFactorCommand(toks[0]) && !isConvertCommand(toks[0]) && !isTrigCommand(toks[0])) {
 		return toks
 	}
 	out := []string{toks[0]}
@@ -647,6 +648,11 @@ func isFactorCommand(tok string) bool {
 func isConvertCommand(tok string) bool {
 	tok = strings.ToLower(strings.TrimPrefix(tok, "/"))
 	return strings.HasPrefix(tok, "convertir")
+}
+
+func isTrigCommand(tok string) bool {
+	tok = strings.ToLower(strings.TrimPrefix(tok, "/"))
+	return strings.HasPrefix(tok, "trig")
 }
 
 // autoName asigna el siguiente nombre automático para el tipo: e1, e2...

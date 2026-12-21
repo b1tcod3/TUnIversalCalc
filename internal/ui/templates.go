@@ -32,6 +32,7 @@ var opsRegistry = []Template{
 	{Trigger: "radical", InsertText: "/radical ?", Desc: "Simplificación exacta de radicales"},
 	{Trigger: "radicalizar", InsertText: "/radicalizar ?", Desc: "Racionalización de fracciones con raíces"},
 	{Trigger: "resolver", InsertText: "/resolver ?", Desc: "Resolución exacta de ecuaciones"},
+	{Trigger: "trig", InsertText: "/trig ?", Desc: "Valor exacto trigonométrico (radianes; añade -grados)"},
 }
 
 // Registro de plantillas de DECLARACIÓN (panel 1). Los objetos se nombran

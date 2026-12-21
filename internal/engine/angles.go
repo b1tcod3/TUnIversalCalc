@@ -38,12 +38,12 @@ func parseConvertFlags(op string) (angleConversion, error) {
 			continue
 		}
 		switch strings.ToLower(field) {
-		case "-radianes", "--radianes":
+		case flagRadianes, flagRadianesLong:
 			if mode == angleToDegrees {
 				return 0, errors.New("convertir admite una sola bandera: -radianes o -grados")
 			}
 			mode = angleToRadians
-		case "-grados", "--grados":
+		case flagGrados, flagGradosLong:
 			if mode == angleToRadians {
 				return 0, errors.New("convertir admite una sola bandera: -radianes o -grados")
 			}

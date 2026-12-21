@@ -35,13 +35,18 @@ const (
 	fnSqrt = "sqrt"
 	fnSin  = "sin"
 	fnCos  = "cos"
+	fnTan  = "tan"
+	fnSec  = "sec"
+	fnCsc  = "csc"
+	fnCot  = "cot"
 	fnAbs  = "abs"
 	fnRaiz = "raiz"
 )
 
 // funciones y constantes reconocidas (todas en minúsculas).
 var funcs = map[string]bool{
-	fnSqrt: true, fnSin: true, fnCos: true, fnAbs: true, fnRaiz: true,
+	fnSqrt: true, fnSin: true, fnCos: true, fnTan: true,
+	fnSec: true, fnCsc: true, fnCot: true, fnAbs: true, fnRaiz: true,
 }
 
 var consts = map[string]bool{
@@ -51,8 +56,7 @@ var consts = map[string]bool{
 // Funciones que el usuario puede intentar usar pero que el motor todavía no
 // soporta. Evitan que ln(x), log(x), etc. se interpreten como productos.
 var unsupportedFuncs = map[string]bool{
-	"ln": true, "log": true, "tan": true, "exp": true,
-	"sec": true, "csc": true, "cot": true,
+	"ln": true, "log": true, "exp": true,
 }
 
 // lex convierte la expresión en tokens.
@@ -141,6 +145,9 @@ func lexIdent(src string, start int) (Token, int, error) {
 		i++
 	}
 	ident := strings.ToLower(src[start:i])
+	if ident == "sen" && nextNonSpaceIsLParen(src, i) {
+		return Token{Kind: TokFunc, Text: fnSin, Pos: start}, i, nil
+	}
 	switch {
 	case consts[ident]:
 		return Token{Kind: TokConst, Text: ident, Pos: start}, i, nil
@@ -154,12 +161,20 @@ func lexIdent(src string, start int) (Token, int, error) {
 		if i < len(src) && src[i] == '(' {
 			if len(ident) > 2 || unsupportedFuncs[ident] {
 				return Token{}, 0, fmt.Errorf(
-					"función %q no reconocida (posición %d) — usa sqrt, sin, cos, abs o raiz",
+					"función %q no reconocida (posición %d) — usa sqrt, sin, cos, tan, sec, csc, cot, abs o raiz",
 					ident, start)
 			}
 		}
 		return Token{Kind: TokVar, Text: ident, Pos: start}, i, nil
 	}
+}
+
+func nextNonSpaceIsLParen(src string, start int) bool {
+	i := start
+	for i < len(src) && src[i] == ' ' {
+		i++
+	}
+	return i < len(src) && src[i] == '('
 }
 
 // lexSymbol clasifica un carácter de puntuación u operador.

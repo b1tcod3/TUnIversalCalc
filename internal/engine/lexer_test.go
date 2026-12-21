@@ -34,6 +34,11 @@ func TestLexConstantsAndFunctions(t *testing.T) {
 		{"inf", TokConst, "inf"},
 		{"sqrt(x)", TokFunc, "sqrt"},
 		{"ABS(2)", TokFunc, "abs"},
+		{"tan(x)", TokFunc, "tan"},
+		{"sec(x)", TokFunc, "sec"},
+		{"csc(x)", TokFunc, "csc"},
+		{"cot(x)", TokFunc, "cot"},
+		{"sen(x)", TokFunc, "sin"},
 	}
 	for _, c := range cases {
 		toks, err := lex(c.in)

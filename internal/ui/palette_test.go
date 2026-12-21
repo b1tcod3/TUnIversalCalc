@@ -38,7 +38,7 @@ func TestBuildPalette(t *testing.T) {
 		t.Fatalf("declaraciones no alfabéticas: %v", names(decl))
 	}
 	ops := buildPalette(opsRegistry, "")
-	if !reflect.DeepEqual(names(ops), []string{"arco", "circunferencia", "convertir", "desarrollar", "distancia", "ecuacionrecta", "factorizar", "interseccion", "lagrange", "limpiar", "mediatriz", "newton", "paralela", "perpendicular", "potencia", "puntomedio", "radical", "radicalizar", "resolver"}) {
+	if !reflect.DeepEqual(names(ops), []string{"arco", "circunferencia", "convertir", "desarrollar", "distancia", "ecuacionrecta", "factorizar", "interseccion", "lagrange", "limpiar", "mediatriz", "newton", "paralela", "perpendicular", "potencia", "puntomedio", "radical", "radicalizar", "resolver", "trig"}) {
 		t.Fatalf("operaciones no alfabéticas: %v", names(ops))
 	}
 
@@ -67,6 +67,7 @@ func TestBuildPalette(t *testing.T) {
 		{opsRegistry, "rad", []string{"radical", "radicalizar"}},
 		{opsRegistry, "radicali", []string{"radicalizar"}},
 		{opsRegistry, "res", []string{"resolver"}},
+		{opsRegistry, "trig", []string{"trig"}},
 		{opsRegistry, "zzz", []string{}},
 	}
 	for _, c := range cases {

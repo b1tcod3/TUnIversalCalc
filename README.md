@@ -33,6 +33,7 @@ Calculadora TUI (interfaz de texto) en **Go** con **Bubble Tea**, construida con
 - **Circunferencias con `/circunferencia`**: calcula la ecuación exacta a partir del centro y un punto de paso. `/puntos (-1,4) (3,-2)` + `/circunferencia t1` muestra el radio simplificado, la forma estándar y la forma general; también acepta dos objetos con un único punto cada uno (`/circunferencia t1 t2`). Con `-diametro` toma los extremos del diámetro (`/circunferencia -diametro t1`).
 - **Conversión exacta de ángulos con `/convertir`**: convierte grados a radianes con `-radianes` y radianes a grados con `-grados`, usando π simbólico y fracciones exactas. Ejemplos: `300° → 5π/3 rad`, `-18° → -π/10 rad`, `5π/6 → 150°`; `2 rad` se muestra como `(360/π)°` con su aproximación decimal.
 - **Longitud de arco con `/arco`**: calcula `s = r·θ` con radio exacto (`-radio`) y ángulo en radianes por defecto o grados con `-grados`, usando fracciones y π simbólico. Ejemplos: `/expresion 30` + `/arco -grados -radio 12` → `2π ≈ 6.28319`; `/expresion pi/6` + `/arco -radio 12` → `2π`.
+- **Valores exactos trigonométricos con `/trig`**: evalúa `sin`/`sen`, `cos`, `tan`, `sec`, `csc` y `cot` en ángulos especiales múltiplos de 30° o 45°, mostrando cuadrante, ángulo de referencia, signo y resultado exacto con radicales. Ejemplos: `tan(pi/3) → √3`, `sin(7pi/6) → -1/2`, `sec(5pi/3) → 2`.
 - **Comando `/limpiar` y atajo `Ctrl+L`**: borran objetos, historial, salida, inputs y undo/redo de la sesión actual. Funcionan desde cualquier panel y piden confirmación `s/N`; al confirmar, la sesión se guarda vacía y se conserva su nombre.
 - **Desarrollo de productos notables**: `/desarrollar` expande productos y potencias enteras de sumas y muestra la fórmula reconocida: cuadrado/cubo de un binomio, suma por diferencia, producto de binomios, cuadrado de un trinomio y binomio de Newton.
 - **Sesiones persistentes con autosave**: el trabajo se guarda cada 30 segundos y al salir en `$XDG_DATA_HOME/tuniversalcalc/sessions` (o `~/.local/share/...`). Se puede abrir una sesión concreta por nombre o cambiar entre sesiones con `Ctrl+O`; el selector permite renombrar (`Ctrl+R`), duplicar (`Ctrl+U`) y borrar (`Ctrl+D`).
@@ -302,7 +303,7 @@ El orden de los factores puede variar; el producto es equivalente.
 La cancelación se apoya en los patrones de factorización soportados; un factor
 común que no encaje en ellos puede quedar sin cancelar.
 
-El motor exacto no usa `float64`: los coeficientes y exponentes son fracciones de `math/big.Rat`. No soporta funciones trascendentes (`sin`, `cos`, `ln`), constantes irracionales (`pi`, `inf`) ni números complejos. `/potencia`, `/radical` y `/desarrollar` no admiten división por polinomios que no sean monomios; `/radicalizar` admite fracciones con binomios de raíces cuadradas y `/factorizar` trata expresiones racionales con exponentes enteros. `/factorizar -cuadrado` requiere una cuadrática univariada con coeficientes racionales. `/resolver` cubre lineales, cuadráticas, bicuadradas, racionales, valor absoluto y radicales con factor común; no resuelve ecuaciones radicales arbitrarias ni polinomios de grado superior no factorizables. Las inecuaciones usan extremos racionales exactos; las que producen raíces irracionales no están soportadas todavía. `/circunferencia` parte del centro y un punto de paso o de los extremos del diámetro (`-diametro`); todavía no obtiene centro y radio a partir de una ecuación general. `/convertir` admite números racionales y múltiplos racionales de π; no admite variables, funciones, potencias de π ni expresiones mixtas. `/arco` admite polinomios exactos en π (incluidas potencias como `pi^2`), pero no variables, funciones trigonométricas ni unidades; `-grados` exige un ángulo racional sin π. Para simplificar raíces pares se asume que las variables son positivas (`sqrt(x^2) = x`).
+El motor exacto no usa `float64`: los coeficientes y exponentes son fracciones de `math/big.Rat`. No soporta funciones trascendentes (`ln`, `log`, etc.), constantes irracionales (`inf`) ni números complejos; las funciones trigonométricas `sin`/`sen`, `cos`, `tan`, `sec`, `csc` y `cot` se evalúan exactamente solo mediante `/trig` en ángulos múltiplos de 30° o 45° (el resto de comandos exactos no las admite). `/potencia`, `/radical` y `/desarrollar` no admiten división por polinomios que no sean monomios; `/radicalizar` admite fracciones con binomios de raíces cuadradas y `/factorizar` trata expresiones racionales con exponentes enteros. `/factorizar -cuadrado` requiere una cuadrática univariada con coeficientes racionales. `/resolver` cubre lineales, cuadráticas, bicuadradas, racionales, valor absoluto y radicales con factor común; no resuelve ecuaciones radicales arbitrarias ni polinomios de grado superior no factorizables. Las inecuaciones usan extremos racionales exactos; las que producen raíces irracionales no están soportadas todavía. `/circunferencia` parte del centro y un punto de paso o de los extremos del diámetro (`-diametro`); todavía no obtiene centro y radio a partir de una ecuación general. `/convertir` admite números racionales y múltiplos racionales de π; no admite variables, funciones, potencias de π ni expresiones mixtas. `/arco` admite polinomios exactos en π (incluidas potencias como `pi^2`), pero no variables, funciones trigonométricas ni unidades; `-grados` exige un ángulo racional sin π. `/trig` admite una única llamada trigonométrica sin variables, con ángulos múltiplos de 30° o 45° (o racionales en grados con `-grados`); no admite expresiones compuestas ni ángulos como `pi/12` o `pi/8`. Para simplificar raíces pares se asume que las variables son positivas (`sqrt(x^2) = x`).
 
 Las variables pueden tener una letra (`x`) o tres o más letras (`alpha`, `beta`, `tasa`). Por compatibilidad con la notación algebraica, dos letras seguidas siguen siendo un producto implícito: `ab = a*b`. Para multiplicar nombres largos usa `*` o un espacio (`alpha*beta`); antes de un paréntesis escribe `alpha*(beta+1)`. `raiz(expr)` es la raíz cuadrada y `raiz(n, expr)` la raíz n-ésima.
 
@@ -482,6 +483,52 @@ Con `-grados`, el ángulo se interpreta en grados y se convierte exactamente a r
 
 `-radio` es obligatorio y acepta una expresión exacta sin espacios (`12`, `3/2`, `pi/2`, `2+pi/3`). Se aceptan `--radio`, `--grados` y `--radianes`; las banderas pueden ir antes o después del objeto y el objeto es opcional (se usa el último declarado). El radio debe ser positivo y el ángulo no negativo. `-grados` exige un ángulo racional sin π. El resultado no incluye unidades: se expresa en las mismas unidades del radio.
 
+### Trigonometría exacta
+
+`/trig` evalúa una llamada trigonométrica declarada con `/expresion` (o `/funcion`). Por defecto el ángulo se interpreta en radianes y debe ser un múltiplo racional de π:
+
+```text
+/expresion tan(pi/3)
+/trig
+→ Función: tan
+→ Ángulo: θ = pi/3 rad = 60°
+→ Cuadrante: I (todas las funciones son positivas)
+→ Ángulo de referencia: 60° = pi/3 rad
+→ Valor de referencia: sin(60°) = sqrt(3)/2, cos(60°) = 1/2
+→ Cociente: tan(60°) = sin(60°)/cos(60°) = (sqrt(3)/2)/(1/2) = sqrt(3)
+→ Signo en el cuadrante I: positivo
+→ Resultado: tan(pi/3) = sqrt(3)
+→ Unicode: tan(π/3) = √3
+
+/expresion sin(7pi/6)
+/trig
+→ Cuadrante: III (tangente y cotangente positivos)
+→ Ángulo de referencia: 210° - 180° = 30° = pi/6 rad
+→ Valor de referencia: sin(30°) = 1/2
+→ Signo en el cuadrante III: negativo
+→ Resultado: sin(7*pi/6) = -1/2
+→ Unicode: sin(7·π/6) = −1/2
+
+/expresion sec(5pi/3)
+/trig
+→ Cuadrante: IV (coseno y secante positivos)
+→ Ángulo de referencia: 360° - 300° = 60° = pi/3 rad
+→ Valor de referencia: cos(60°) = 1/2
+→ Recíproco: sec(60°) = 1 / (1/2) = 2
+→ Resultado: sec(5*pi/3) = 2
+```
+
+Se admiten `sin` (con alias `sen`), `cos`, `tan`, `sec`, `csc` y `cot`. Con `-grados`, el ángulo se escribe en grados como número racional sin π:
+
+```text
+/expresion tan(60)
+/trig -grados
+→ Ángulo: θ = 60° (grados) = pi/3 rad
+→ Resultado: tan(60°) = sqrt(3)
+```
+
+Los ángulos admitidos son múltiplos exactos de 30° o 45° (`pi/6` o `pi/4`), incluidos `0°`, `90°`, `180°` y `270°`. Los ángulos negativos o mayores que `360°` se reducen módulo `2π` y se muestra su ángulo coterminal. Las funciones no definidas (`tan(pi/2)`, `sec(pi/2)`, `csc(pi)`, `cot(0)`) y los ángulos no soportados (`pi/12`, `pi/8`, `2` rad) dan error. El resultado es exacto con fracciones y radicales, sin decimales.
+
 ### Limpiar el espacio de trabajo
 
 El comando global `/limpiar` borra los objetos, el historial, la salida, los inputs y el undo/redo de la sesión actual. Funciona desde cualquier panel y pide confirmación:
@@ -520,6 +567,7 @@ Al confirmar se conserva el nombre de la sesión y se guarda vacía inmediatamen
 - `/radicalizar` — `/radicalizar ?` — racionalización por conjugado de fracciones con binomios de raíces cuadradas
 - `/convertir` — `/convertir -radianes ?` — conversión exacta de ángulos: `-radianes` (grados→radianes) o `-grados` (radianes→grados), con banderas `--radianes`/`--grados` y sobre `/expresion` o `/funcion`
 - `/arco` — `/arco -radio ?` — longitud de arco exacta `s = r·θ` sobre una `/expresion` o `/funcion` angular, con `-radio r` obligatorio, ángulo en radianes por defecto o `-grados`, y banderas `--radio`/`--grados`/`--radianes`
+- `/trig` — `/trig ?` — valor exacto de `sin`/`sen`, `cos`, `tan`, `sec`, `csc` o `cot` en ángulos múltiplos de 30° o 45°, con pasos de cuadrante y ángulo de referencia; ángulo en radianes por defecto o `-grados`/`--grados`/`--radianes`
 - `/ecuacionrecta` — `/ecuacionrecta ?` — pendiente, ordenada al origen, cortes con los ejes y formas de una recta o de puntos colineales
 - `/paralela` — `/paralela ? ?` — recta paralela a una recta por un punto
 - `/perpendicular` — `/perpendicular ? ?` — recta perpendicular a una recta por un punto

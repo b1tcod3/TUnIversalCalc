@@ -6,6 +6,15 @@ import (
 	"strings"
 )
 
+const (
+	flagGrados       = "-grados"
+	flagGradosLong   = "--grados"
+	flagRadianes     = "-radianes"
+	flagRadianesLong = "--radianes"
+	flagRadio        = "-radio"
+	flagRadioLong    = "--radio"
+)
+
 // Request es una evaluación del motor. Target es el objeto principal; Aux
 // contiene objetos adicionales para operaciones geométricas (por ejemplo, la
 // segunda recta de /interseccion, el punto de /paralela o el punto de paso de
@@ -94,11 +103,13 @@ func evalOp(decl Decl, op, variable string) ([]string, error) {
 		return evalRadical(decl)
 	case strings.HasPrefix(word, "convertir"):
 		return evalConvertir(decl, op)
+	case strings.HasPrefix(word, "trig"):
+		return evalTrig(decl, op)
 	case strings.HasPrefix(word, "desarrollar"):
 		return evalDesarrollar(decl)
 	default:
 		return nil, fmt.Errorf(
-			"operación no reconocida: %q — usa /lagrange, /newton, /resolver, /factorizar, /potencia, /radical, /radicalizar, /convertir, /arco o /desarrollar",
+			"operación no reconocida: %q — usa /lagrange, /newton, /resolver, /factorizar, /potencia, /radical, /radicalizar, /convertir, /arco, /trig o /desarrollar",
 			word,
 		)
 	}

@@ -63,7 +63,7 @@ func parseArcCommand(command string) (arcOptions, error) {
 	for i := 1; i < len(fields); i++ {
 		field := strings.ToLower(fields[i])
 		switch field {
-		case "-radio", "--radio":
+		case flagRadio, flagRadioLong:
 			if opts.radiusRaw != "" {
 				return arcOptions{}, errors.New("arco admite un solo -radio")
 			}
@@ -72,12 +72,12 @@ func parseArcCommand(command string) (arcOptions, error) {
 			}
 			i++
 			opts.radiusRaw = fields[i]
-		case "-grados", "--grados":
+		case flagGrados, flagGradosLong:
 			if opts.radians {
 				return arcOptions{}, errors.New("arco admite una sola unidad: -grados o -radianes")
 			}
 			opts.degrees = true
-		case "-radianes", "--radianes":
+		case flagRadianes, flagRadianesLong:
 			if opts.degrees {
 				return arcOptions{}, errors.New("arco admite una sola unidad: -grados o -radianes")
 			}
@@ -96,7 +96,7 @@ func parseArcCommand(command string) (arcOptions, error) {
 
 func isArcFlagToken(token string) bool {
 	switch strings.ToLower(token) {
-	case "-radio", "--radio", "-grados", "--grados", "-radianes", "--radianes":
+	case flagRadio, flagRadioLong, flagGrados, flagGradosLong, flagRadianes, flagRadianesLong:
 		return true
 	}
 	return false
