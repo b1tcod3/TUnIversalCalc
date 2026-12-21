@@ -50,6 +50,15 @@ func (m *Model) handlePreviewTick(msg previewTickMsg) tea.Cmd {
 		return nil
 	}
 	val := m.cmdInput.Value()
+	if isArcCommand(val) {
+		req, ok := m.previewArcRequest(val)
+		if !ok {
+			m.preview.text = ""
+			m.preview.err = nil
+			return nil
+		}
+		return previewEvalRequestCmd(req, msg.Seq)
+	}
 	if isLineCommand(val) {
 		req, ok := m.previewLineRequest(val)
 		if !ok {

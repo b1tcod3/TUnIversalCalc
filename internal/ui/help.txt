@@ -38,6 +38,7 @@ Panel 2 — operaciones
   /radical  [objeto]   Simplificación exacta de radicales
   /radicalizar [objeto] Racionaliza fracciones con raíces
   /convertir -radianes|-grados [objeto]  Convierte ángulos grados↔radianes
+  /arco -radio r [-grados] [objeto]  Longitud de arco (ángulo en radianes o grados)
   /circunferencia t1   Ecuación desde centro y punto (o -diametro)
   /ecuacionrecta [recta|puntos]  Pendiente, formas y cortes
   /paralela r1 t1      Recta paralela por un punto
@@ -159,6 +160,27 @@ bandera puede ir antes o después:
 /convertir -radianes exige un número sin pi. /convertir -grados admite
 un número racional o un múltiplo racional de pi (5pi/6, -pi/10, 2pi).
 No admite variables, funciones, potencias de pi ni expresiones mixtas.
+
+Longitud de arco
+----------------
+/arco opera sobre una /expresion o /funcion que representa el ángulo y
+calcula s = r·θ. El radio se indica con -radio y es obligatorio:
+  /expresion 30
+  /arco -grados -radio 12
+  → Ángulo: θ = 30° (grados)
+  → Conversión: 30° × π/180° = pi/6 rad
+  → Resultado: s = 2*pi
+  → Unicode: s = 2·π ≈ 6.28319
+Por defecto el ángulo se interpreta en radianes:
+  /expresion pi/6
+  /arco -radio 12
+  → Resultado: s = 2*pi
+-grados interpreta el ángulo en grados y exige un número sin pi.
+-radio acepta una expresión exacta sin espacios: 12, 3/2, pi/2,
+2+pi/3. Se aceptan --radio, --grados y --radianes; las banderas pueden
+ir antes o después del objeto y el objeto es opcional (último declarado).
+El radio debe ser positivo y el ángulo no negativo. El resultado usa
+las mismas unidades que el radio (no se muestran unidades).
 
 Matemáticas exactas
 -------------------

@@ -13,6 +13,7 @@ type Template struct {
 // Registro de plantillas de OPERACIÓN (panel 2). Los objetos no hacen
 // falta citarlos: si se omite el nombre, se opera sobre el último.
 var opsRegistry = []Template{
+	{Trigger: "arco", InsertText: "/arco -radio ?", Desc: "Longitud de arco: ángulo en radianes o -grados, con -radio r"},
 	{Trigger: "circunferencia", InsertText: "/circunferencia ?", Desc: "Circunferencia desde centro y punto o desde el diámetro (-diametro)"},
 	{Trigger: "convertir", InsertText: "/convertir -radianes ?", Desc: "Conversión de ángulos: -radianes (grados→rad) o -grados (rad→grados)"},
 	{Trigger: "desarrollar", InsertText: "/desarrollar ?", Desc: "Desarrollo de productos notables"},

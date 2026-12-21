@@ -32,6 +32,7 @@ Calculadora TUI (interfaz de texto) en **Go** con **Bubble Tea**, construida con
 - **Rectas exactas con `/recta`**: declara una recta por dos puntos, por un punto y una pendiente, o por su ecuación general. `/ecuacionrecta` muestra pendiente, ordenada al origen, cortes con los ejes, forma punto-pendiente, pendiente-ordenada y forma general con fracciones exactas. `/paralela`, `/perpendicular`, `/distancia` e `/interseccion` cubren los ejercicios habituales de la ecuación de la recta. `/puntomedio` calcula el punto medio, `/mediatriz` la mediatriz (bisectriz perpendicular) y `/distancia` también admite la distancia entre dos puntos.
 - **Circunferencias con `/circunferencia`**: calcula la ecuación exacta a partir del centro y un punto de paso. `/puntos (-1,4) (3,-2)` + `/circunferencia t1` muestra el radio simplificado, la forma estándar y la forma general; también acepta dos objetos con un único punto cada uno (`/circunferencia t1 t2`). Con `-diametro` toma los extremos del diámetro (`/circunferencia -diametro t1`).
 - **Conversión exacta de ángulos con `/convertir`**: convierte grados a radianes con `-radianes` y radianes a grados con `-grados`, usando π simbólico y fracciones exactas. Ejemplos: `300° → 5π/3 rad`, `-18° → -π/10 rad`, `5π/6 → 150°`; `2 rad` se muestra como `(360/π)°` con su aproximación decimal.
+- **Longitud de arco con `/arco`**: calcula `s = r·θ` con radio exacto (`-radio`) y ángulo en radianes por defecto o grados con `-grados`, usando fracciones y π simbólico. Ejemplos: `/expresion 30` + `/arco -grados -radio 12` → `2π ≈ 6.28319`; `/expresion pi/6` + `/arco -radio 12` → `2π`.
 - **Comando `/limpiar` y atajo `Ctrl+L`**: borran objetos, historial, salida, inputs y undo/redo de la sesión actual. Funcionan desde cualquier panel y piden confirmación `s/N`; al confirmar, la sesión se guarda vacía y se conserva su nombre.
 - **Desarrollo de productos notables**: `/desarrollar` expande productos y potencias enteras de sumas y muestra la fórmula reconocida: cuadrado/cubo de un binomio, suma por diferencia, producto de binomios, cuadrado de un trinomio y binomio de Newton.
 - **Sesiones persistentes con autosave**: el trabajo se guarda cada 30 segundos y al salir en `$XDG_DATA_HOME/tuniversalcalc/sessions` (o `~/.local/share/...`). Se puede abrir una sesión concreta por nombre o cambiar entre sesiones con `Ctrl+O`; el selector permite renombrar (`Ctrl+R`), duplicar (`Ctrl+U`) y borrar (`Ctrl+D`).
@@ -301,7 +302,7 @@ El orden de los factores puede variar; el producto es equivalente.
 La cancelación se apoya en los patrones de factorización soportados; un factor
 común que no encaje en ellos puede quedar sin cancelar.
 
-El motor exacto no usa `float64`: los coeficientes y exponentes son fracciones de `math/big.Rat`. No soporta funciones trascendentes (`sin`, `cos`, `ln`), constantes irracionales (`pi`, `inf`) ni números complejos. `/potencia`, `/radical` y `/desarrollar` no admiten división por polinomios que no sean monomios; `/radicalizar` admite fracciones con binomios de raíces cuadradas y `/factorizar` trata expresiones racionales con exponentes enteros. `/factorizar -cuadrado` requiere una cuadrática univariada con coeficientes racionales. `/resolver` cubre lineales, cuadráticas, bicuadradas, racionales, valor absoluto y radicales con factor común; no resuelve ecuaciones radicales arbitrarias ni polinomios de grado superior no factorizables. Las inecuaciones usan extremos racionales exactos; las que producen raíces irracionales no están soportadas todavía. `/circunferencia` parte del centro y un punto de paso o de los extremos del diámetro (`-diametro`); todavía no obtiene centro y radio a partir de una ecuación general. `/convertir` admite números racionales y múltiplos racionales de π; no admite variables, funciones, potencias de π ni expresiones mixtas. Para simplificar raíces pares se asume que las variables son positivas (`sqrt(x^2) = x`).
+El motor exacto no usa `float64`: los coeficientes y exponentes son fracciones de `math/big.Rat`. No soporta funciones trascendentes (`sin`, `cos`, `ln`), constantes irracionales (`pi`, `inf`) ni números complejos. `/potencia`, `/radical` y `/desarrollar` no admiten división por polinomios que no sean monomios; `/radicalizar` admite fracciones con binomios de raíces cuadradas y `/factorizar` trata expresiones racionales con exponentes enteros. `/factorizar -cuadrado` requiere una cuadrática univariada con coeficientes racionales. `/resolver` cubre lineales, cuadráticas, bicuadradas, racionales, valor absoluto y radicales con factor común; no resuelve ecuaciones radicales arbitrarias ni polinomios de grado superior no factorizables. Las inecuaciones usan extremos racionales exactos; las que producen raíces irracionales no están soportadas todavía. `/circunferencia` parte del centro y un punto de paso o de los extremos del diámetro (`-diametro`); todavía no obtiene centro y radio a partir de una ecuación general. `/convertir` admite números racionales y múltiplos racionales de π; no admite variables, funciones, potencias de π ni expresiones mixtas. `/arco` admite polinomios exactos en π (incluidas potencias como `pi^2`), pero no variables, funciones trigonométricas ni unidades; `-grados` exige un ángulo racional sin π. Para simplificar raíces pares se asume que las variables son positivas (`sqrt(x^2) = x`).
 
 Las variables pueden tener una letra (`x`) o tres o más letras (`alpha`, `beta`, `tasa`). Por compatibilidad con la notación algebraica, dos letras seguidas siguen siendo un producto implícito: `ab = a*b`. Para multiplicar nombres largos usa `*` o un espacio (`alpha*beta`); antes de un paréntesis escribe `alpha*(beta+1)`. `raiz(expr)` es la raíz cuadrada y `raiz(n, expr)` la raíz n-ésima.
 
@@ -451,6 +452,36 @@ Un número racional sin π se interpreta como radianes y produce un resultado ex
 
 Las banderas también se aceptan como `--radianes` y `--grados`, y el objeto es opcional (se usa el último declarado): `/convertir -radianes`, `/convertir p1 -grados` o `/convertir -grados p1`. Se admite una sola bandera por operación. La conversión usa `math/big.Rat` y π simbólico; solo el valor aproximado se calcula con `float64`.
 
+### Longitud de arco
+
+`/arco` trabaja sobre una expresión angular declarada con `/expresion` (o `/funcion`) y calcula `s = r·θ`. El radio se indica con `-radio` y el ángulo se interpreta en radianes por defecto:
+
+```text
+/expresion pi/6
+/arco -radio 12
+→ Operación: longitud de arco
+→ Ángulo: θ = pi/6 rad
+→ Radio: r = 12
+→ Fórmula: s = r·θ
+→ Sustitución: s = 12 · (pi/6)
+→ Resultado: s = 2*pi
+→ Aproximación: 6.28319
+→ Unicode: s = 2·π ≈ 6.28319
+```
+
+Con `-grados`, el ángulo se interpreta en grados y se convierte exactamente a radianes antes de multiplicar:
+
+```text
+/expresion 30
+/arco -grados -radio 12
+→ Ángulo: θ = 30° (grados)
+→ Conversión: 30° × π/180° = pi/6 rad
+→ Resultado: s = 2*pi
+→ Unicode: s = 2·π ≈ 6.28319
+```
+
+`-radio` es obligatorio y acepta una expresión exacta sin espacios (`12`, `3/2`, `pi/2`, `2+pi/3`). Se aceptan `--radio`, `--grados` y `--radianes`; las banderas pueden ir antes o después del objeto y el objeto es opcional (se usa el último declarado). El radio debe ser positivo y el ángulo no negativo. `-grados` exige un ángulo racional sin π. El resultado no incluye unidades: se expresa en las mismas unidades del radio.
+
 ### Limpiar el espacio de trabajo
 
 El comando global `/limpiar` borra los objetos, el historial, la salida, los inputs y el undo/redo de la sesión actual. Funciona desde cualquier panel y pide confirmación:
@@ -488,6 +519,7 @@ Al confirmar se conserva el nombre de la sesión y se guarda vacía inmediatamen
 - `/radical` — `/radical ?` — simplificación exacta de raíces y exponentes fraccionarios de una expresión o función
 - `/radicalizar` — `/radicalizar ?` — racionalización por conjugado de fracciones con binomios de raíces cuadradas
 - `/convertir` — `/convertir -radianes ?` — conversión exacta de ángulos: `-radianes` (grados→radianes) o `-grados` (radianes→grados), con banderas `--radianes`/`--grados` y sobre `/expresion` o `/funcion`
+- `/arco` — `/arco -radio ?` — longitud de arco exacta `s = r·θ` sobre una `/expresion` o `/funcion` angular, con `-radio r` obligatorio, ángulo en radianes por defecto o `-grados`, y banderas `--radio`/`--grados`/`--radianes`
 - `/ecuacionrecta` — `/ecuacionrecta ?` — pendiente, ordenada al origen, cortes con los ejes y formas de una recta o de puntos colineales
 - `/paralela` — `/paralela ? ?` — recta paralela a una recta por un punto
 - `/perpendicular` — `/perpendicular ? ?` — recta perpendicular a una recta por un punto

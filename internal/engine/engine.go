@@ -48,6 +48,9 @@ func evalRequestOp(req Request, op string) ([]string, error) {
 	if f := strings.Fields(op); len(f) > 0 {
 		word = f[0]
 	}
+	if isArcCommandWord(word) {
+		return evalArco(req)
+	}
 	if isCircleCommandWord(word) {
 		return evalCircunferencia(req)
 	}
@@ -95,7 +98,7 @@ func evalOp(decl Decl, op, variable string) ([]string, error) {
 		return evalDesarrollar(decl)
 	default:
 		return nil, fmt.Errorf(
-			"operación no reconocida: %q — usa /lagrange, /newton, /resolver, /factorizar, /potencia, /radical, /radicalizar, /convertir o /desarrollar",
+			"operación no reconocida: %q — usa /lagrange, /newton, /resolver, /factorizar, /potencia, /radical, /radicalizar, /convertir, /arco o /desarrollar",
 			word,
 		)
 	}

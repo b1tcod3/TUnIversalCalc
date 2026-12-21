@@ -60,93 +60,16 @@ func parseConvertFlags(op string) (angleConversion, error) {
 
 // linearPi descompone una expresión como a + b·π con coeficientes racionales.
 func linearPi(e Expr) (*big.Rat, *big.Rat, error) {
-	switch n := e.(type) {
-	case Num:
-		r, err := ratParse(n.Text)
-		if err != nil {
-			return nil, nil, err
-		}
-		return r, ratZero(), nil
-	case Const:
-		if n.Name == "pi" {
-			return ratZero(), ratOne(), nil
-		}
-		return nil, nil, fmt.Errorf("la conversión de ángulos no admite la constante %q", n.Name)
-	case Neg:
-		return linearPiNeg(n)
-	case Add:
-		return linearPiAdd(n)
-	case Mul:
-		return linearPiMul(n)
-	case Div:
-		return linearPiDiv(n)
-	default:
-		return nil, nil, errors.New("la conversión de ángulos solo admite números, fracciones y múltiplos de pi")
-	}
-}
-
-func linearPiNeg(n Neg) (*big.Rat, *big.Rat, error) {
-	a, b, err := linearPi(n.X)
+	p, err := evalPiPoly(e)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, fmt.Errorf("conversión de ángulos: %w", err)
 	}
-	return ratNeg(a), ratNeg(b), nil
-}
-
-func linearPiAdd(n Add) (*big.Rat, *big.Rat, error) {
-	a, b := ratZero(), ratZero()
-	for _, term := range n.Terms {
-		ta, tb, err := linearPi(term)
-		if err != nil {
-			return nil, nil, err
+	for exp := range p.terms {
+		if exp > 1 {
+			return nil, nil, errors.New("la conversión de ángulos no admite productos ni potencias de pi")
 		}
-		a = ratAdd(a, ta)
-		b = ratAdd(b, tb)
 	}
-	return a, b, nil
-}
-
-func linearPiMul(n Mul) (*big.Rat, *big.Rat, error) {
-	a, b := ratOne(), ratZero()
-	for _, factor := range n.Factors {
-		fa, fb, err := linearPi(factor)
-		if err != nil {
-			return nil, nil, err
-		}
-		if b.Sign() != 0 && fb.Sign() != 0 {
-			return nil, nil, errors.New("la conversión de ángulos no admite productos de pi")
-		}
-		newA := ratMul(a, fa)
-		newB := ratAdd(ratMul(a, fb), ratMul(b, fa))
-		a, b = newA, newB
-	}
-	return a, b, nil
-}
-
-func linearPiDiv(n Div) (*big.Rat, *big.Rat, error) {
-	na, nb, err := linearPi(n.Num)
-	if err != nil {
-		return nil, nil, err
-	}
-	da, db, err := linearPi(n.Den)
-	if err != nil {
-		return nil, nil, err
-	}
-	if db.Sign() != 0 {
-		return nil, nil, errors.New("la conversión de ángulos no admite división por pi")
-	}
-	if da.Sign() == 0 {
-		return nil, nil, errors.New("división por cero")
-	}
-	ra, err := ratQuo(na, da)
-	if err != nil {
-		return nil, nil, err
-	}
-	rb, err := ratQuo(nb, da)
-	if err != nil {
-		return nil, nil, err
-	}
-	return ra, rb, nil
+	return ratCopy(p.coeff(0)), ratCopy(p.coeff(1)), nil
 }
 
 func convertirAngulo(e Expr, mode angleConversion) ([]string, error) {

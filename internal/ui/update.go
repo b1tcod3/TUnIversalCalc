@@ -389,6 +389,9 @@ func (m *Model) handleEnterCmd() tea.Cmd {
 	if val == "" {
 		return nil
 	}
+	if isArcCommand(val) {
+		return m.executeArcCommand(val)
+	}
 	if isLineCommand(val) {
 		return m.executeLineCommand(val)
 	}
